@@ -1,0 +1,90 @@
+{
+  "name": "@ladislaogarcia/nx-spring-boot",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/nx-spring-boot/src",
+  "projectType": "library",
+  "release": {
+    "version": {
+      "manifestRootsToUpdate": [
+        "dist/{projectRoot}"
+      ],
+      "currentVersionResolver": "git-tag",
+      "fallbackCurrentVersionResolver": "disk"
+    }
+  },
+  "tags": [],
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": [
+        "{options.outputPath}"
+      ],
+      "defaultConfiguration": "production",
+      "options": {
+        "platform": "node",
+        "main": "packages/nx-spring-boot/src/index.ts",
+        "additionalEntryPoints": [
+          "packages/nx-spring-boot/src/generators/generator.ts"
+        ],
+        "outputPath": "dist/packages/nx-spring-boot",
+        "tsConfig": "packages/nx-spring-boot/tsconfig.lib.json",
+        "format": [
+          "cjs"
+        ],
+        "bundle": true,
+        "esbuildOptions": {
+          "outbase": "packages/nx-spring-boot",
+          "outExtension": {
+            ".js": ".js"
+          }
+        },
+        "assets": [
+          {
+            "input": "packages/nx-spring-boot",
+            "glob": "package.json",
+            "output": "."
+          },
+          {
+            "input": "packages/nx-spring-boot",
+            "glob": "generators.json",
+            "output": "."
+          },
+          {
+            "input": "packages/nx-spring-boot",
+            "glob": "README.md",
+            "output": "."
+          },
+          {
+            "input": "packages/nx-spring-boot/src",
+            "glob": "**/!(*.ts)",
+            "output": "./src"
+          },
+          {
+            "input": "packages/nx-spring-boot/src",
+            "glob": "**/*.d.ts",
+            "output": "./src"
+          }
+        ]
+      },
+      "configurations": {
+        "development": {
+          "minify": false
+        },
+        "production": {
+          "minify": true
+        }
+      }
+    },
+    "nx-release-publish": {
+      "options": {
+        "packageRoot": "dist/{projectRoot}"
+      }
+    },
+    "test": {
+      "outputs": [
+        "{workspaceRoot}/coverage/{projectRoot}",
+        "{workspaceRoot}\\coverage\\packages\\nx-spring-boot"
+      ]
+    }
+  }
+}
