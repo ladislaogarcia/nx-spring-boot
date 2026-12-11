@@ -1,0 +1,34 @@
+{
+  "name": "@ladislaogarcia/naming",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/naming/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": [
+        "{projectRoot}/dist"
+      ],
+      "options": {
+        "outputPath": "dist/libs/naming",
+        "main": "libs/naming/src/index.ts",
+        "tsConfig": "libs/naming/tsconfig.lib.json",
+        "assets": [
+          "libs/naming/*.md"
+        ]
+      }
+    },
+    "lint": {
+      "options": {
+        "args": [
+          "libs/naming/**/*.ts"
+        ]
+      }
+    },
+    "test": {
+      "outputs": [
+        "{projectRoot}/coverage"
+      ]
+    }
+  }
+}
