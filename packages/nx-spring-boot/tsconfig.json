@@ -1,0 +1,27 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "commonjs",
+    "rootDir": ".",
+    "paths": {
+      "@libs/initializr": ["../../dist/libs/initializr/src/index"],
+      "@libs/initializr/*": ["../../dist/libs/initializr/src/lib/*"],
+      "@libs/naming": ["../../dist/libs/naming/src/index"],
+      "@libs/naming/*": ["../../dist/libs/naming/src/lib/*"],
+      "@libs/zip": ["../../dist/libs/zip/src/index"],
+      "@libs/zip/*": ["../../dist/libs/zip/src/lib/*"],
+      "@libs/nx": ["../../dist/libs/nx/src/index"],
+      "@libs/nx/*": ["../../dist/libs/nx/src/lib/*"]
+    }
+  },
+  "files": [],
+  "include": [],
+  "references": [
+    {
+      "path": "./tsconfig.lib.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ]
+}
