@@ -1,0 +1,72 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "bundler",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "es2015",
+    "module": "esnext",
+    "lib": [
+      "es2020",
+      "dom"
+    ],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "strict": true,
+    "paths": {
+      "@plugin/*": [
+        "./packages/nx-spring-boot/src/*"
+      ],
+      "@libs/initializr": [
+        "./libs/initializr/src/index.ts"
+      ],
+      "@libs/initializr/*": [
+        "./libs/initializr/src/lib/*"
+      ],
+      "@libs/naming": [
+        "./libs/naming/src/index.ts"
+      ],
+      "@libs/naming/*": [
+        "./libs/naming/src/lib/*"
+      ],
+      "@libs/zip": [
+        "./libs/zip/src/index.ts"
+      ],
+      "@libs/zip/*": [
+        "./libs/zip/src/lib/*"
+      ],
+      "@libs/nx": [
+        "./libs/nx/src/index.ts"
+      ],
+      "@libs/nx/*": [
+        "./libs/nx/src/lib/*"
+      ],
+      "@libs/jira-workflow": [
+        "./libs/jira-workflow/src/index.ts"
+      ],
+      "@libs/jira-workflow/*": [
+        "./libs/jira-workflow/src/lib/*"
+      ],
+      "@libs/confluence-publisher": [
+        "./libs/confluence-publisher/src/index.ts"
+      ],
+      "@libs/confluence-publisher/*": [
+        "./libs/confluence-publisher/src/lib/*"
+      ],
+      "@libs/workflow-scripts": [
+        "./libs/workflow-scripts/src/index.ts"
+      ],
+      "@libs/workflow-scripts/*": [
+        "./libs/workflow-scripts/src/lib/*"
+      ]
+    }
+  },
+  "exclude": [
+    "node_modules",
+    "tmp"
+  ]
+}
