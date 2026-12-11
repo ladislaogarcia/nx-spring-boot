@@ -1,0 +1,34 @@
+{
+  "name": "@ladislaogarcia/jira-workflow",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/jira-workflow/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": [
+        "{projectRoot}/dist"
+      ],
+      "options": {
+        "outputPath": "dist/libs/jira-workflow",
+        "main": "libs/jira-workflow/src/index.ts",
+        "tsConfig": "libs/jira-workflow/tsconfig.lib.json",
+        "assets": [
+          "libs/jira-workflow/*.md"
+        ]
+      }
+    },
+    "lint": {
+      "options": {
+        "args": [
+          "libs/jira-workflow/**/*.ts"
+        ]
+      }
+    },
+    "test": {
+      "outputs": [
+        "{projectRoot}/coverage"
+      ]
+    }
+  }
+}
