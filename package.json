@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "license": "MIT",
   "scripts": {
-    "build": "nx build @ladislaogarcia/nx-spring-boot/plugin",
-    "test": "nx test @ladislaogarcia/nx-spring-boot/plugin",
+    "build": "nx build @ladislaogarcia/nx-spring-boot",
+    "test": "nx test @ladislaogarcia/nx-spring-boot",
+    "lint": "nx lint @ladislaogarcia/nx-spring-boot",
     "prepare": "husky",
     "lint:commit": "commitlint --edit",
     "lint:gitlab-ci": "node tools/scripts/check-workflow-injection.cjs"
