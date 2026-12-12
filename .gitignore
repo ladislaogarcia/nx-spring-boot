@@ -69,3 +69,6 @@ secrets.yaml
 # Ignorar cualquier archivo que contenga 'env' en su nombre (secrets)
 *env*
 
+
+# Contains literal MCP tokens; keep local only
+opencode.json

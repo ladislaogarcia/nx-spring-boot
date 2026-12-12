@@ -1,0 +1,35 @@
+{
+  "mcpServers": {
+      "context7": {
+        "type": "http",
+        "url": "https://mcp.context7.com/mcp",
+        "env_file": ".env",
+        "headers": {
+          "Authorization": "Bearer ${CONTEXT7_API_KEY}"
+        }
+      },
+      "github": {
+        "type": "http",
+        "url": "https://api.githubcopilot.com/mcp/x/git",
+        "env_file": ".env",
+        "headers": {
+          "Authorization": "Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}"
+        }
+      },
+      "atlassian-mcp": {
+        "type": "http",
+        "url": "https://mcp.atlassian.com/v2/mcp",
+        "env_file": ".env",
+        "headers": {
+          "Authorization": "Bearer ${MCP_ATLASSIAN_AUTH}",
+          "Accept": "${MCP_ATLASSIAN_HTTP_HEADER_ACCEPT}"
+        }
+      },
+      "gitlab": {
+        "type": "stdio",
+        "command": "npx",
+        "args": ["-y", "@zereight/mcp-gitlab@2.3.2"],
+        "env_file": ".env"
+      }
+    }
+}
