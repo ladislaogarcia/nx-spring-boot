@@ -1,0 +1,34 @@
+{
+  "name": "@ladislaogarcia/zip",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/zip/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": [
+        "{projectRoot}/dist"
+      ],
+      "options": {
+        "outputPath": "dist/libs/zip",
+        "main": "libs/zip/src/index.ts",
+        "tsConfig": "libs/zip/tsconfig.lib.json",
+        "assets": [
+          "libs/zip/*.md"
+        ]
+      }
+    },
+    "lint": {
+      "options": {
+        "args": [
+          "libs/zip/**/*.ts"
+        ]
+      }
+    },
+    "test": {
+      "outputs": [
+        "{projectRoot}/coverage"
+      ]
+    }
+  }
+}

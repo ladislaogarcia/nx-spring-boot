@@ -1,0 +1,34 @@
+{
+  "name": "@ladislaogarcia/confluence-publisher",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/confluence-publisher/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": [
+        "{projectRoot}/dist"
+      ],
+      "options": {
+        "outputPath": "dist/libs/confluence-publisher",
+        "main": "libs/confluence-publisher/src/index.ts",
+        "tsConfig": "libs/confluence-publisher/tsconfig.lib.json",
+        "assets": [
+          "libs/confluence-publisher/*.md"
+        ]
+      }
+    },
+    "lint": {
+      "options": {
+        "args": [
+          "libs/confluence-publisher/**/*.ts"
+        ]
+      }
+    },
+    "test": {
+      "outputs": [
+        "{projectRoot}/coverage"
+      ]
+    }
+  }
+}

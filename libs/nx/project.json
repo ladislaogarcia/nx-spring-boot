@@ -1,0 +1,34 @@
+{
+  "name": "@ladislaogarcia/nx-spring-boot-nx",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/nx/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": [
+        "{projectRoot}/dist"
+      ],
+      "options": {
+        "outputPath": "dist/libs/nx",
+        "main": "libs/nx/src/index.ts",
+        "tsConfig": "libs/nx/tsconfig.lib.json",
+        "assets": [
+          "libs/nx/*.md"
+        ]
+      }
+    },
+    "lint": {
+      "options": {
+        "args": [
+          "libs/nx/**/*.ts"
+        ]
+      }
+    },
+    "test": {
+      "outputs": [
+        "{projectRoot}/coverage"
+      ]
+    }
+  }
+}

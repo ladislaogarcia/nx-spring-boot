@@ -1,0 +1,13 @@
+{
+  "name": "@ladislaogarcia/nx-spring-boot",
+  "version": "0.1.0",
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "dependencies": {
+    "@nx/devkit": "24.1.1",
+    "adm-zip": "0.6.1",
+    "inquirer": "14.2.2"
+  },
+  "generators": "./generators.json"
+}

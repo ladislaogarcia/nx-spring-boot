@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "$id": "ProjectGenerator",
+  "title": "Spring Boot Project Generator",
+  "type": "object",
+  "cli": "nx",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Application path (workspace-relative, e.g., apps/orders-api)",
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "x-prompt": {
+        "message": "Application path",
+        "type": "input",
+        "default": "apps/demo"
+      }
+    },
+    "projectType": {
+      "type": "string",
+      "description": "Project type from Initializr",
+      "x-prompt": {
+        "message": "Project Type",
+        "type": "list",
+        "items": []
+      }
+    },
+    "buildTool": {
+      "type": "string",
+      "description": "Build tool (maven or gradle)",
+      "x-prompt": {
+        "message": "Build Tool",
+        "type": "list",
+        "items": []
+      }
+    },
+    "language": {
+      "type": "string",
+      "description": "Language (java, kotlin, groovy)",
+      "x-prompt": {
+        "message": "Language",
+        "type": "list",
+        "items": []
+      }
+    },
+    "bootVersion": {
+      "type": ["string", "number"],
+      "description": "Spring Boot version",
+      "x-prompt": {
+        "message": "Spring Boot Version",
+        "type": "list",
+        "items": []
+      }
+    },
+    "groupId": {
+      "type": "string",
+      "description": "Maven Group ID",
+      "x-prompt": {
+        "message": "Group ID",
+        "type": "input",
+        "default": "com.example"
+      }
+    },
+    "artifactId": {
+      "type": "string",
+      "description": "Maven Artifact ID",
+      "x-prompt": {
+        "message": "Artifact ID",
+        "type": "input"
+      }
+    },
+    "packaging": {
+      "type": "string",
+      "description": "Packaging type (jar or war)",
+      "x-prompt": {
+        "message": "Packaging",
+        "type": "list",
+        "items": []
+      }
+    },
+    "propertiesFormat": {
+      "type": "string",
+      "description": "Properties file format",
+      "x-prompt": {
+        "message": "Properties Format",
+        "type": "list",
+        "items": []
+      }
+    },
+    "javaVersion": {
+      "type": ["string", "number"],
+      "description": "Java version",
+      "x-prompt": {
+        "message": "Java Version",
+        "type": "list",
+        "items": []
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "description": "Selected dependencies",
+      "items": { "type": "string" },
+      "x-prompt": {
+        "message": "Dependencies",
+        "type": "checkbox",
+        "items": []
+      }
+    },
+    "packageName": {
+      "type": "string",
+      "description": "Java package name (optional, derived from groupId + artifactId)"
+    }
+  },
+  "required": ["name"],
+  "additionalProperties": false
+}

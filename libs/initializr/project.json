@@ -1,0 +1,34 @@
+{
+  "name": "@ladislaogarcia/initializr",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/initializr/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": [
+        "{projectRoot}/dist"
+      ],
+      "options": {
+        "outputPath": "dist/libs/initializr",
+        "main": "libs/initializr/src/index.ts",
+        "tsConfig": "libs/initializr/tsconfig.lib.json",
+        "assets": [
+          "libs/initializr/*.md"
+        ]
+      }
+    },
+    "lint": {
+      "options": {
+        "args": [
+          "libs/initializr/**/*.ts"
+        ]
+      }
+    },
+    "test": {
+      "outputs": [
+        "{projectRoot}/coverage"
+      ]
+    }
+  }
+}
