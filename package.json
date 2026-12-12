@@ -5,6 +5,7 @@
   "scripts": {
     "build": "nx build @ladislaogarcia/nx-spring-boot/plugin",
     "test": "nx test @ladislaogarcia/nx-spring-boot/plugin",
+    "lint": "nx lint @ladislaogarcia/nx-spring-boot/plugin",
     "prepare": "husky",
     "lint:commit": "commitlint --edit",
     "lint:gitlab-ci": "node tools/scripts/check-workflow-injection.cjs"
