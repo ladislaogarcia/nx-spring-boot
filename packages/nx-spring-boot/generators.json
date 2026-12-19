@@ -1,8 +1,8 @@
 {
   "generators": {
     "project": {
-      "factory": "./src/generators/generator",
-      "schema": "./src/generators/schema.json",
+      "factory": "./generator",
+      "schema": "./schema.json",
       "description": "Create a Spring Boot application from Spring Initializr",
       "x-use-standalone-layout": true
     }

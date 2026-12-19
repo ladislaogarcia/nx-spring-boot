@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "profile": "standard",
+  "source": {
+    "repository": "darrenhinde/OpenAgentsControl",
+    "branch": "main",
+    "commit": "1ed1dd88d14ce0a4e32b458b6817cdda6f6b1590",
+    "downloaded_at": "2026-12-19T01:58:37Z"
+  },
+  "categories": ["core","openagents-repo"],
+  "files": {"core": 88,"openagents-repo": 107}
+}

@@ -1,6 +1,9 @@
-/** A target that runs a command directly. */
+/** A target that runs a command directly via the nx:run-commands executor. */
 export interface CommandTargetConfig {
-  command: string;
+  executor: 'nx:run-commands';
+  options: {
+    command: string;
+  };
   cache: boolean;
 }
 
@@ -33,25 +36,60 @@ export type TargetsMap = {
   'install-dependencies'?: TargetConfig;
 } & Record<string, TargetConfig>;
 
-export function getTargetsForBuildTool(buildTool: 'maven' | 'gradle'): TargetsMap {
+function isWindows(): boolean {
+  return process.platform === 'win32';
+}
+
+function mavenWrapper(): string {
+  return isWindows() ? 'mvnw.cmd' : './mvnw';
+}
+
+function gradleWrapper(): string {
+  return isWindows() ? 'gradlew.bat' : './gradlew';
+}
+
+/**
+ * Wraps a command so it executes in the given working directory, using a
+ * platform-native shell change-directory so it works on Windows (cmd.exe),
+ * Linux and macOS (bash/sh) alike.
+ *
+ * Nx already shells out through `cmd /c "..."` on Windows, so we must not
+ * nest another `cmd /c` or quote the directory path — both break cmd.exe's
+ * argument parsing. On Windows, `.cmd`/`.bat` wrapper scripts invoked after
+ * `&&` also need `call`, otherwise cmd.exe fails to find them.
+ */
+function wrapCommand(command: string, cwd?: string): string {
+  if (!cwd) return command;
+  if (isWindows()) {
+    return `cd /d ${cwd} && call ${command}`;
+  }
+  return `cd "${cwd}" && ${command}`;
+}
+
+export function getTargetsForBuildTool(
+  buildTool: 'maven' | 'gradle',
+  cwd?: string,
+): TargetsMap {
   if (buildTool === 'maven') {
+    const mvn = mavenWrapper();
     return {
-      run: { command: './mvnw spring-boot:run', cache: false },
+      run: { executor: 'nx:run-commands', options: { command: wrapCommand(`${mvn} spring-boot:run`, cwd) }, cache: false },
       serve: { dependsOn: ['run'], cache: false },
-      start: { command: './mvnw spring-boot:start', cache: false },
-      stop: { command: './mvnw spring-boot:stop', cache: false },
-      build: { command: './mvnw package', cache: true },
-      test: { command: './mvnw test', cache: true },
-      clean: { command: './mvnw clean', cache: false },
-      'install-dependencies': { command: './mvnw install', cache: false },
+      start: { executor: 'nx:run-commands', options: { command: wrapCommand(`${mvn} spring-boot:start`, cwd) }, cache: false },
+      stop: { executor: 'nx:run-commands', options: { command: wrapCommand(`${mvn} spring-boot:stop`, cwd) }, cache: false },
+      build: { executor: 'nx:run-commands', options: { command: wrapCommand(`${mvn} package`, cwd) }, cache: true },
+      test: { executor: 'nx:run-commands', options: { command: wrapCommand(`${mvn} test`, cwd) }, cache: true },
+      clean: { executor: 'nx:run-commands', options: { command: wrapCommand(`${mvn} clean`, cwd) }, cache: false },
+      'install-dependencies': { executor: 'nx:run-commands', options: { command: wrapCommand(`${mvn} install`, cwd) }, cache: false },
     };
   }
 
+  const gradle = gradleWrapper();
   return {
-    run: { command: './gradlew bootRun', cache: false },
+    run: { executor: 'nx:run-commands', options: { command: wrapCommand(`${gradle} bootRun`, cwd) }, cache: false },
     serve: { dependsOn: ['run'], cache: false },
-    build: { command: './gradlew build', cache: true },
-    test: { command: './gradlew test', cache: true },
-    clean: { command: './gradlew clean', cache: false },
+    build: { executor: 'nx:run-commands', options: { command: wrapCommand(`${gradle} build`, cwd) }, cache: true },
+    test: { executor: 'nx:run-commands', options: { command: wrapCommand(`${gradle} test`, cwd) }, cache: true },
+    clean: { executor: 'nx:run-commands', options: { command: wrapCommand(`${gradle} clean`, cwd) }, cache: false },
   };
 }

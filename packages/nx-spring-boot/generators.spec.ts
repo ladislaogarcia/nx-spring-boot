@@ -29,7 +29,7 @@ describe('Generators configuration', () => {
     expect(projectGen).toHaveProperty('factory');
     expect(projectGen).toHaveProperty('schema');
     expect(projectGen).toHaveProperty('description');
-    expect(projectGen.factory).toContain('./src/generators/generator');
-    expect(projectGen.schema).toContain('./src/generators/schema.json');
+    expect(projectGen.factory).toContain('./generator');
+    expect(projectGen.schema).toContain('./schema.json');
   });
 });
