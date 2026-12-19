@@ -5,9 +5,7 @@
   "projectType": "library",
   "release": {
     "version": {
-      "manifestRootsToUpdate": [
-        "dist/{projectRoot}"
-      ],
+      "manifestRootsToUpdate": ["dist"],
       "currentVersionResolver": "git-tag",
       "fallbackCurrentVersionResolver": "disk"
     }
@@ -17,23 +15,27 @@
     "build": {
       "executor": "@nx/esbuild:esbuild",
       "outputs": [
-        "{options.outputPath}"
+        "{workspaceRoot}/dist/index.js",
+        "{workspaceRoot}/dist/index.d.ts",
+        "{workspaceRoot}/dist/generator.js",
+        "{workspaceRoot}/dist/schema.json",
+        "{workspaceRoot}/dist/generators.json",
+        "{workspaceRoot}/dist/package.json",
+        "{workspaceRoot}/dist/README.md"
       ],
       "defaultConfiguration": "production",
       "options": {
         "platform": "node",
         "main": "packages/nx-spring-boot/src/index.ts",
-        "additionalEntryPoints": [
-          "packages/nx-spring-boot/src/generators/generator.ts"
-        ],
-        "outputPath": "dist/packages/nx-spring-boot",
+        "additionalEntryPoints": ["packages/nx-spring-boot/src/generator.ts"],
+        "outputPath": "dist",
         "tsConfig": "packages/nx-spring-boot/tsconfig.lib.json",
-        "format": [
-          "cjs"
-        ],
+        "format": ["cjs"],
         "bundle": true,
+        "declaration": false,
+        "deleteOutputPath": false,
         "esbuildOptions": {
-          "outbase": "packages/nx-spring-boot",
+          "outbase": "packages/nx-spring-boot/src",
           "outExtension": {
             ".js": ".js"
           }
@@ -56,13 +58,13 @@
           },
           {
             "input": "packages/nx-spring-boot/src",
-            "glob": "**/!(*.ts)",
-            "output": "./src"
+            "glob": "schema.json",
+            "output": "."
           },
           {
-            "input": "packages/nx-spring-boot/src",
-            "glob": "**/*.d.ts",
-            "output": "./src"
+            "input": "packages/nx-spring-boot/types",
+            "glob": "index.d.ts",
+            "output": "."
           }
         ]
       },
@@ -77,7 +79,7 @@
     },
     "nx-release-publish": {
       "options": {
-        "packageRoot": "dist/{projectRoot}"
+        "packageRoot": "dist"
       }
     },
     "test": {
