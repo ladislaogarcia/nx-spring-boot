@@ -17,8 +17,6 @@ behind it: a standing section in `AGENTS.md`, and this change.
 - Define a new capability, `agent-delegation-workflow`, specifying delegation,
   the two direct-execution exceptions, parallelisation, tool activation, the
   Senior Project Manager / Senior Developer role split, and verification of subagent output
-- Explicitly narrow the two existing capabilities (`git-jira-workflow`,
-  `docs-publishing`) — neither is modified
 
 ## Capabilities
 
@@ -39,4 +37,3 @@ behind it: a standing section in `AGENTS.md`, and this change.
 - **Specifications**: one new capability spec under this change
 - **Code, configuration, workflows, CI, credentials**: untouched — this change records a
   working method, it implements no software
-- **Existing changes**: `jira-confluence-integration` is untouched; this is a distinct domain

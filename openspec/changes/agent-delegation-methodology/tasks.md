@@ -85,9 +85,6 @@ that ran the work.
 
 ## Notes
 
-- This change is a distinct domain from `jira-confluence-integration`, which is left
-  untouched. `agent-delegation-workflow` is a new capability and deliberately reuses
-  neither `git-jira-workflow` nor `docs-publishing`.
 - No source code, workflow, CI configuration, or credential is touched. There is nothing
   to build or deploy: the deliverable is a recorded working method.
 - Sections 1 and 2 are closed on repository evidence — a file that exists and says what

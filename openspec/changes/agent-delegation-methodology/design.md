@@ -26,7 +26,6 @@ behavioural change in how sessions are run.
 **Non-Goals:**
 - Introduce a new subagent, tool, script, or runtime dependency
 - Modify any source code, workflow, config, or existing capability spec
-- Modify the `jira-confluence-integration` change
 - Rank or mandate a specific agent for a specific task beyond the role split
 - Define a quality metric for the "delegation would reduce quality" exception — the
   requirement is that the judgement is made and stated, not that it is measurable

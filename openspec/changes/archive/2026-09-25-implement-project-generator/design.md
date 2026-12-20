@@ -63,7 +63,7 @@ Key constraints:
 ## Migration Plan
 
 1. Create feature branch from `main`
-2. Implement generator in phases (NXSPR-2 → NXSPR-8 per Jira breakdown)
+2. Implement generator in phases (NXSPR-2 → NXSPR-8 per project breakdown)
 3. Run full validation: `nx run-many -t build,test,lint`
 4. Run E2E: `nx e2e @ladislaogarcia/nx-spring-boot-e2e`
 5. Bump version to `0.1.0` in root + both package.json files
