@@ -45,12 +45,6 @@
       "@libs/nx/*": [
         "./libs/nx/src/lib/*"
       ],
-      "@libs/jira-workflow": [
-        "./libs/jira-workflow/src/index.ts"
-      ],
-      "@libs/jira-workflow/*": [
-        "./libs/jira-workflow/src/lib/*"
-      ],
       "@libs/confluence-publisher": [
         "./libs/confluence-publisher/src/index.ts"
       ],

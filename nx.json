@@ -57,7 +57,6 @@
           "projects": [
             "@ladislaogarcia/confluence-publisher",
             "@ladislaogarcia/initializr",
-            "@ladislaogarcia/jira-workflow",
             "@ladislaogarcia/naming",
             "@ladislaogarcia/nx-spring-boot-nx",
             "@ladislaogarcia/zip"
@@ -142,7 +141,6 @@
         "packages/nx-spring-boot/**/*",
         "libs/confluence-publisher/**/*",
         "libs/initializr/**/*",
-        "libs/jira-workflow/**/*",
         "libs/naming/**/*",
         "libs/nx/**/*",
         "libs/zip/**/*"
@@ -166,7 +164,6 @@
       "include": [
         "libs/confluence-publisher/**/*",
         "libs/initializr/**/*",
-        "libs/jira-workflow/**/*",
         "libs/naming/**/*",
         "libs/nx/**/*",
         "libs/zip/**/*"
