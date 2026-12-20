@@ -45,12 +45,6 @@
       "@libs/nx/*": [
         "./libs/nx/src/lib/*"
       ],
-      "@libs/confluence-publisher": [
-        "./libs/confluence-publisher/src/index.ts"
-      ],
-      "@libs/confluence-publisher/*": [
-        "./libs/confluence-publisher/src/lib/*"
-      ],
       "@libs/workflow-scripts": [
         "./libs/workflow-scripts/src/index.ts"
       ],

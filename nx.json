@@ -55,7 +55,6 @@
         "filter": {
           "plugin": "@nx/eslint/plugin",
           "projects": [
-            "@ladislaogarcia/confluence-publisher",
             "@ladislaogarcia/initializr",
             "@ladislaogarcia/naming",
             "@ladislaogarcia/nx-spring-boot-nx",
@@ -139,7 +138,6 @@
       "include": [
         "packages/create-nx-spring-boot/**/*",
         "packages/nx-spring-boot/**/*",
-        "libs/confluence-publisher/**/*",
         "libs/initializr/**/*",
         "libs/naming/**/*",
         "libs/nx/**/*",
@@ -162,7 +160,6 @@
         "targetName": "lint"
       },
       "include": [
-        "libs/confluence-publisher/**/*",
         "libs/initializr/**/*",
         "libs/naming/**/*",
         "libs/nx/**/*",
