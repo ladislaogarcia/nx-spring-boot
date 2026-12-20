@@ -12,9 +12,7 @@
       "@libs/naming": ["../../libs/naming/src/index.ts"],
       "@libs/naming/*": ["../../libs/naming/src/lib/*"],
       "@libs/zip": ["../../libs/zip/src/index.ts"],
-      "@libs/zip/*": ["../../libs/zip/src/lib/*"],
-      "@libs/nx": ["../../libs/nx/src/index.ts"],
-      "@libs/nx/*": ["../../libs/nx/src/lib/*"]
+      "@libs/zip/*": ["../../libs/zip/src/lib/*"]
     }
   },
   "include": [

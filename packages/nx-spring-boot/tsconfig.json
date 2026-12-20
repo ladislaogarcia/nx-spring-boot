@@ -9,9 +9,7 @@
       "@libs/naming": ["../../dist/libs/naming/src/index"],
       "@libs/naming/*": ["../../dist/libs/naming/src/lib/*"],
       "@libs/zip": ["../../dist/libs/zip/src/index"],
-      "@libs/zip/*": ["../../dist/libs/zip/src/lib/*"],
-      "@libs/nx": ["../../dist/libs/nx/src/index"],
-      "@libs/nx/*": ["../../dist/libs/nx/src/lib/*"]
+      "@libs/zip/*": ["../../dist/libs/zip/src/lib/*"]
     }
   },
   "files": [],

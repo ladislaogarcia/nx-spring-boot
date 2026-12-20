@@ -19,7 +19,7 @@ import {
   validateExtractedProject,
 } from '@libs/zip';
 import type { ExtractedProject, ValidationResult } from '@libs/zip';
-import { getTargetsForBuildTool } from '@libs/nx';
+import { getTargetsForBuildTool } from '../lib/targets';
 import { normalizeArtifactId, validatePackageName } from '@libs/naming';
 import { copyProjectToTree } from './copy-to-tree';
 import { inquirerPrompter } from './inquirer-prompter';
