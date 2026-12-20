@@ -113,7 +113,7 @@
         with `--start-fresh --run-id=20261210T015147-2b01ef9c
         --agentic=false`: **exit 0, 11 migrations applied, 0 commits,
         3 deferred prompts, 1 AI step not needed**; `npm install` exit 0.
-        Deferred manual prompts left in `tools/ai-migrations/`
+        Deferred manual prompts left in `.claude/ai-migrations/`
         (eslint/jest `finish-inferred-conversion`, eslint-v10
         preparation); `targetDefaults.ci` Jest configuration reviewed and
         preserved unmodified, pending as manual review with its prompt.
@@ -171,7 +171,7 @@
         commits from the clean-restart run (HEAD still `c37784c`);
         migration changes remain unstaged (`nx.json`, 6
         `libs/*/project.json`, 2 `packages/*/package.json`) plus untracked
-        `migrations.json` and `tools/ai-migrations/` (3 deferred manual
+        `migrations.json` and `.claude/ai-migrations/` (3 deferred manual
         prompts + `targetDefaults.ci` review pending user decision).
         (5.2) `rtk openspec validate
         "senior-developer-validate-and-update-nx" --strict
