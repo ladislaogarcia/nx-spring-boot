@@ -1,6 +1,23 @@
 import { getTargetsForBuildTool } from './targets';
 import type { TargetConfig } from './targets';
 
+function expectedWrapper(buildTool: 'maven' | 'gradle'): string {
+  const isWin = process.platform === 'win32';
+  if (buildTool === 'maven') {
+    return isWin ? 'mvnw.cmd' : './mvnw';
+  }
+  return isWin ? 'gradlew.bat' : './gradlew';
+}
+
+function expectedCommand(wrapper: string, subcommand: string, cwd?: string): string {
+  const base = `${wrapper} ${subcommand}`;
+  if (!cwd) return base;
+  if (process.platform === 'win32') {
+    return `cd /d ${cwd} && call ${base}`;
+  }
+  return `cd "${cwd}" && ${base}`;
+}
+
 describe('Nx Target Generator', () => {
   describe('getTargetsForBuildTool', () => {
     it('should return Maven targets with correct structure', () => {
@@ -31,61 +48,107 @@ describe('Nx Target Generator', () => {
 
     describe('Maven targets', () => {
       const targets = getTargetsForBuildTool('maven');
+      const mvn = expectedWrapper('maven');
 
-      it('run should use spring-boot:run', () => {
-        expect(targets.run).toEqual({ command: './mvnw spring-boot:run', cache: false });
+      it('run should use spring-boot:run via nx:run-commands', () => {
+        expect(targets.run).toEqual({
+          executor: 'nx:run-commands',
+          options: { command: expectedCommand(mvn, 'spring-boot:run') },
+          cache: false,
+        });
       });
 
       it('serve should depend on run', () => {
         expect(targets.serve).toEqual({ dependsOn: ['run'], cache: false });
       });
 
-      it('start should use spring-boot:start', () => {
-        expect(targets.start).toEqual({ command: './mvnw spring-boot:start', cache: false });
+      it('start should use spring-boot:start via nx:run-commands', () => {
+        expect(targets.start).toEqual({
+          executor: 'nx:run-commands',
+          options: { command: expectedCommand(mvn, 'spring-boot:start') },
+          cache: false,
+        });
       });
 
-      it('stop should use spring-boot:stop', () => {
-        expect(targets.stop).toEqual({ command: './mvnw spring-boot:stop', cache: false });
+      it('stop should use spring-boot:stop via nx:run-commands', () => {
+        expect(targets.stop).toEqual({
+          executor: 'nx:run-commands',
+          options: { command: expectedCommand(mvn, 'spring-boot:stop') },
+          cache: false,
+        });
       });
 
-      it('build should use package', () => {
-        expect(targets.build).toEqual({ command: './mvnw package', cache: true });
+      it('build should use package via nx:run-commands', () => {
+        expect(targets.build).toEqual({
+          executor: 'nx:run-commands',
+          options: { command: expectedCommand(mvn, 'package') },
+          cache: true,
+        });
       });
 
-      it('test should use test', () => {
-        expect(targets.test).toEqual({ command: './mvnw test', cache: true });
+      it('test should use test via nx:run-commands', () => {
+        expect(targets.test).toEqual({
+          executor: 'nx:run-commands',
+          options: { command: expectedCommand(mvn, 'test') },
+          cache: true,
+        });
       });
 
-      it('clean should use clean', () => {
-        expect(targets.clean).toEqual({ command: './mvnw clean', cache: false });
+      it('clean should use clean via nx:run-commands', () => {
+        expect(targets.clean).toEqual({
+          executor: 'nx:run-commands',
+          options: { command: expectedCommand(mvn, 'clean') },
+          cache: false,
+        });
       });
 
-      it('install-dependencies should use install', () => {
-        expect(targets['install-dependencies']).toEqual({ command: './mvnw install', cache: false });
+      it('install-dependencies should use install via nx:run-commands', () => {
+        expect(targets['install-dependencies']).toEqual({
+          executor: 'nx:run-commands',
+          options: { command: expectedCommand(mvn, 'install') },
+          cache: false,
+        });
       });
     });
 
     describe('Gradle targets', () => {
       const targets = getTargetsForBuildTool('gradle');
+      const gradle = expectedWrapper('gradle');
 
-      it('run should use bootRun', () => {
-        expect(targets.run).toEqual({ command: './gradlew bootRun', cache: false });
+      it('run should use bootRun via nx:run-commands', () => {
+        expect(targets.run).toEqual({
+          executor: 'nx:run-commands',
+          options: { command: expectedCommand(gradle, 'bootRun') },
+          cache: false,
+        });
       });
 
       it('serve should depend on run', () => {
         expect(targets.serve).toEqual({ dependsOn: ['run'], cache: false });
       });
 
-      it('build should use build', () => {
-        expect(targets.build).toEqual({ command: './gradlew build', cache: true });
+      it('build should use build via nx:run-commands', () => {
+        expect(targets.build).toEqual({
+          executor: 'nx:run-commands',
+          options: { command: expectedCommand(gradle, 'build') },
+          cache: true,
+        });
       });
 
-      it('test should use test', () => {
-        expect(targets.test).toEqual({ command: './gradlew test', cache: true });
+      it('test should use test via nx:run-commands', () => {
+        expect(targets.test).toEqual({
+          executor: 'nx:run-commands',
+          options: { command: expectedCommand(gradle, 'test') },
+          cache: true,
+        });
       });
 
-      it('clean should use clean', () => {
-        expect(targets.clean).toEqual({ command: './gradlew clean', cache: false });
+      it('clean should use clean via nx:run-commands', () => {
+        expect(targets.clean).toEqual({
+          executor: 'nx:run-commands',
+          options: { command: expectedCommand(gradle, 'clean') },
+          cache: false,
+        });
       });
 
       it('should not have start', () => {
@@ -115,21 +178,58 @@ describe('Nx Target Generator', () => {
       it('serve should have dependsOn but no command', () => {
         expect(mavenTargets.serve).toHaveProperty('dependsOn');
         expect(mavenTargets.serve).not.toHaveProperty('command');
+        expect(mavenTargets.serve).not.toHaveProperty('executor');
         expect(gradleTargets.serve).toHaveProperty('dependsOn');
         expect(gradleTargets.serve).not.toHaveProperty('command');
+        expect(gradleTargets.serve).not.toHaveProperty('executor');
       });
 
-      it('all command-based targets should have command string', () => {
+      it('all command-based targets should use nx:run-commands executor', () => {
         Object.values(mavenTargets).forEach((target: TargetConfig) => {
-          if ('command' in target) {
-            expect(target.command).toContain('./mvnw');
+          if ('executor' in target) {
+            expect(target.executor).toBe('nx:run-commands');
+            expect(target.options.command).toContain('mvnw');
           } else {
             expect(target).toHaveProperty('dependsOn');
           }
         });
         Object.values(gradleTargets).forEach((target: TargetConfig) => {
-          if ('command' in target) {
-            expect(target.command).toContain('./gradlew');
+          if ('executor' in target) {
+            expect(target.executor).toBe('nx:run-commands');
+            expect(target.options.command).toContain('gradlew');
+          } else {
+            expect(target).toHaveProperty('dependsOn');
+          }
+        });
+      });
+
+      it('should wrap command with cd when cwd is provided (Maven)', () => {
+        const targets = getTargetsForBuildTool('maven', 'apps/demo-app');
+        Object.values(targets).forEach((target: TargetConfig) => {
+          if ('executor' in target) {
+            expect(target.options.command).toContain('apps/demo-app');
+          } else {
+            expect(target).toHaveProperty('dependsOn');
+          }
+        });
+      });
+
+      it('should wrap command with cd when cwd is provided (Gradle)', () => {
+        const targets = getTargetsForBuildTool('gradle', 'apps/demo-app');
+        Object.values(targets).forEach((target: TargetConfig) => {
+          if ('executor' in target) {
+            expect(target.options.command).toContain('apps/demo-app');
+          } else {
+            expect(target).toHaveProperty('dependsOn');
+          }
+        });
+      });
+
+      it('should not wrap command when cwd is not provided', () => {
+        const targets = getTargetsForBuildTool('maven');
+        Object.values(targets).forEach((target: TargetConfig) => {
+          if ('executor' in target) {
+            expect(target.options.command).not.toContain('cd ');
           } else {
             expect(target).toHaveProperty('dependsOn');
           }
