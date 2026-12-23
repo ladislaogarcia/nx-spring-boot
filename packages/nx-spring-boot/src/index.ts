@@ -1,5 +1,6 @@
 export { projectGenerator } from './generator';
 export type { ProjectGeneratorSchema } from './schema';
+
 // Re-export from libs (barrels, not deep paths)
 export {
   fetchInitializrMetadata,

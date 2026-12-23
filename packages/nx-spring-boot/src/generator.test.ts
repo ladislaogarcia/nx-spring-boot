@@ -1,4 +1,4 @@
-import { addProjectConfiguration, readProjectConfiguration } from '@nx/devkit';
+import { addProjectConfiguration, readProjectConfiguration, Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
@@ -200,7 +200,7 @@ describe('projectGenerator', () => {
   let extractRoot: string;
   let projectRoot: string;
   let fake: FakeDeps;
-  let generate: ReturnType<typeof createProjectGenerator>;
+  let generate: (tree: Tree, options: ProjectGeneratorSchema) => Promise<void>;
 
   beforeEach(() => {
     extractRoot = mkdtempSync(join(tmpdir(), 'spring-boot-extract-'));
@@ -209,7 +209,8 @@ describe('projectGenerator', () => {
     writeFileSync(join(projectRoot, 'pom.xml'), '<project/>');
     writeFileSync(join(projectRoot, 'src', 'main', 'java', 'App.java'), 'class App {}');
     fake = createFakeDeps(extractRoot, projectRoot);
-    generate = createProjectGenerator(fake.deps);
+    const generator = new SpringBootProjectGenerator(fake.deps);
+    generate = (tree, options) => generator.generate(tree, options);
   });
 
   afterEach(() => {
@@ -361,7 +362,7 @@ describe('projectGenerator', () => {
       };
       const tree = createTreeWithEmptyWorkspace();
 
-      await expect(createProjectGenerator(failing)(tree, { ...baseOptions })).rejects.toThrow(
+      await expect(new SpringBootProjectGenerator(failing).generate(tree, { ...baseOptions })).rejects.toThrow(
         'ZIP validation failed',
       );
       expect(fake.cleanupCalls).toContain(join(extractRoot, '..'));

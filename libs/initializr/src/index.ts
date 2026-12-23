@@ -1,15 +1,9 @@
-export {
-  fetchInitializrMetadata,
-  normalizeMetadata,
-  resolveSelections,
-  getProjectZipUrl,
-  clearMetadataCache,
-  findTypeFor,
-  findDefaultOption,
-  type InitializrMetadata,
-  type InitializrOption,
-  type InitializrType,
-  type RawInitializrMetadata,
-  type ResolveSelectionsOptions,
-  type ResolvedSelections,
-} from './lib/client';
+export { InitializrClient } from './lib/client';
+export type {
+  InitializrMetadata,
+  InitializrOption,
+  InitializrType,
+  RawInitializrMetadata,
+  ResolveSelectionsOptions,
+  ResolvedSelections,
+} from './lib/types';

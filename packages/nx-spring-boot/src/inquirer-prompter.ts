@@ -2,6 +2,17 @@ import { findDefaultOption } from '@libs/initializr';
 import type { Prompter } from './interfaces';
 
 /**
+ * Encuentra la opción marcada como `default`, fallback a `fallbackId` si se
+ * proporciona. Devuelve `undefined` para una lista vacía.
+ */
+function findDefaultOption<T extends { id: string; default?: boolean }>(
+  options: readonly T[],
+  fallbackId?: string,
+): T | undefined {
+  return options.find((o) => o.default) ?? options.find((o) => o.id === fallbackId);
+}
+
+/**
  * `inquirer` v14 ships ESM only, so it is loaded lazily on first prompt
  * instead of at import time: non-interactive runs never pay for it, and
  * tests that inject a fake {@link Prompter} never parse it (Jest cannot
