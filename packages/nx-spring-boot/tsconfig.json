@@ -4,12 +4,12 @@
     "module": "commonjs",
     "rootDir": ".",
     "paths": {
-      "@libs/initializr": ["../../dist/libs/initializr/src/index"],
-      "@libs/initializr/*": ["../../dist/libs/initializr/src/lib/*"],
-      "@libs/naming": ["../../dist/libs/naming/src/index"],
-      "@libs/naming/*": ["../../dist/libs/naming/src/lib/*"],
-      "@libs/zip": ["../../dist/libs/zip/src/index"],
-      "@libs/zip/*": ["../../dist/libs/zip/src/lib/*"]
+      "@libs/initializr": ["../../dist/libs/initializr/index"],
+      "@libs/initializr/*": ["../../dist/libs/initializr/lib/*"],
+      "@libs/naming": ["../../dist/libs/naming/index"],
+      "@libs/naming/*": ["../../dist/libs/naming/lib/*"],
+      "@libs/zip": ["../../dist/libs/zip/index"],
+      "@libs/zip/*": ["../../dist/libs/zip/lib/*"]
     }
   },
   "files": [],

@@ -1,5 +1,10 @@
-import type { Tree } from '@nx/devkit';
-
+/**
+ * Public schema of the Spring Boot project generator options.
+ *
+ * Kept in sync with `packages/nx-spring-boot/schema.json` (the JSON Schema
+ * used by Nx generators). Only the TypeScript interface lives here; the
+ * JSON Schema remains the single source of truth for validation.
+ */
 export interface ProjectGeneratorSchema {
   name: string;
   projectType?: string;
@@ -14,10 +19,3 @@ export interface ProjectGeneratorSchema {
   dependencies?: string[];
   packageName?: string;
 }
-
-export declare function projectGenerator(
-  tree: Tree,
-  options: ProjectGeneratorSchema,
-): Promise<void>;
-
-export default projectGenerator;

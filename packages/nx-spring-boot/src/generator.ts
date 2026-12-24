@@ -1,3 +1,4 @@
+import { dirname } from 'path';
 import { Tree, formatFiles, addProjectConfiguration, getProjects } from '@nx/devkit';
 import type { ProjectGeneratorSchema } from './schema';
 import { InitializrClient } from '@libs/initializr';
@@ -9,9 +10,9 @@ import {
   validateExtractedProject,
 } from '@libs/zip';
 import type { ExtractedProject, ValidationResult } from '@libs/zip';
-import { getTargetsForBuildTool } from '../lib/targets';
+import { getTargetsForBuildTool } from './lib/targets';
 import { normalizeArtifactId, validatePackageName } from '@libs/naming';
-import { copyProjectToTree } from './copy-to-tree';
+import { copyProjectToTree } from './lib/copy-to-tree';
 import { inquirerPrompter } from './inquirer-prompter';
 import { promptForSelectionRequest } from './project-prompter';
 import type { GeneratorDependencies, ProjectIdentity } from './interfaces';
@@ -132,7 +133,7 @@ export class SpringBootProjectGenerator {
       }
       return { extracted, validation };
     } finally {
-      this.deps.archive.cleanup(zipPath ? require('path').dirname(zipPath) : '');
+      this.deps.archive.cleanup(dirname(zipPath));
     }
   }
 
@@ -190,7 +191,7 @@ export class SpringBootProjectGenerator {
  * Adaptadores de producción: envuelven los helpers de `@libs/*` y
  * `inquirer` tras las interfaces de puerto de `GeneratorDependencies`.
  */
-export const defaultDependencies: GeneratorDependencies = {
+const defaultDependencies: GeneratorDependencies = {
   initializr: InitializrClient.getInstance(),
   archive: {
     download: downloadZip,
@@ -200,8 +201,7 @@ export const defaultDependencies: GeneratorDependencies = {
   },
   prompter: inquirerPrompter,
 };
-export const projectGenerator = new SpringBootProjectGenerator(defaultDependencies).generate.bind(
-  new SpringBootProjectGenerator(defaultDependencies),
-);
+const generator = new SpringBootProjectGenerator(defaultDependencies);
+export const projectGenerator = generator.generate.bind(generator);
 
 export default projectGenerator;

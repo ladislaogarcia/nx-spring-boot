@@ -11,9 +11,15 @@
     }
   },
   "tags": [],
+  "implicitDependencies": [
+    "@ladislaogarcia/naming",
+    "@ladislaogarcia/initializr",
+    "@ladislaogarcia/zip"
+  ],
   "targets": {
     "build": {
       "executor": "@nx/esbuild:esbuild",
+      "dependsOn": ["^build"],
       "outputs": [
         "{workspaceRoot}/dist/index.js",
         "{workspaceRoot}/dist/index.d.ts",
@@ -57,13 +63,8 @@
             "output": "."
           },
           {
-            "input": "packages/nx-spring-boot/src",
+            "input": "packages/nx-spring-boot",
             "glob": "schema.json",
-            "output": "."
-          },
-          {
-            "input": "packages/nx-spring-boot/types",
-            "glob": "index.d.ts",
             "output": "."
           }
         ]
@@ -80,6 +81,21 @@
     "nx-release-publish": {
       "options": {
         "packageRoot": "dist"
+      }
+    },
+    "declaration": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/index.d.ts"],
+      "options": {
+        "cwd": "packages/nx-spring-boot",
+        "command": "tsc -p tsconfig.declaration.json"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages/nx-spring-boot",
+        "command": "tsc --noEmit -p tsconfig.lib.json"
       }
     },
     "test": {
