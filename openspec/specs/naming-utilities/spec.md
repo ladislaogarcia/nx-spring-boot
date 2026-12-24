@@ -2,18 +2,37 @@
 
 ## Purpose
 
-TBD - specification derived from archived change.
+Naming helpers shared by the Initializr client, the interactive prompt, and the generator: normalize an artifactId, derive a package-name candidate, and explicitly validate a packageName without silent rewriting.
 
 ## Requirements
 
-### Requirement: Derive packageName from groupId + artifactId using Java conventions
-The `derivePackageName` function SHALL combine groupId and normalized artifactId into a valid Java package name.
+### Requirement: Derive a package-name candidate from groupId and artifactId
+
+`derivePackageName(groupId, artifactId)` SHALL lowercase the groupId, remove every non-alphanumeric character from the artifactId (not only hyphens), and return `<lowercased groupId>.<artifactWithoutSeparators>`. It is a pure derivation: it does not validate either input, legalize segments, or guarantee a valid Java package name.
+
+#### Scenario: Standard combination
+- **WHEN** groupId=`com.acme`, artifactId=`orders-api`
+- **THEN** the result is `com.acme.ordersapi`
+
+#### Scenario: Hyphens are removed
+- **WHEN** groupId=`org.example`, artifactId=`my-service-name`
+- **THEN** the result is `org.example.myservicename`
+
+#### Scenario: All separators are removed
+- **WHEN** groupId=`com.example`, artifactId=`my_service`
+- **THEN** the result is `com.example.myservice`; with `my.service-name` it is `com.example.myservicename`
+
+#### Scenario: Lowercasing
+- **WHEN** groupId=`COM.ACME`, artifactId=`ORDERS`
+- **THEN** the result is `com.acme.orders`
+
+#### Scenario: Derivation is not validation
+- **WHEN** inputs contain characters or segments that would make the result invalid
+- **THEN** the function still returns the concatenated candidate and the caller decides whether to validate
 
 ### Requirement: Normalize artifactId to lowercase kebab-case
-The `normalizeArtifactId` function SHALL convert input to lowercase kebab-case, removing separators and special characters.
 
-### Requirement: Explicit packageName validation (no silent rewrite)
-The generator SHALL validate explicitly provided `packageName` against Java package rules and reject invalid values rather than rewriting.
+`normalizeArtifactId(input)` SHALL split camelCase/PascalCase words, lowercase the result, replace every run of non-alphanumeric characters with a hyphen, trim leading/trailing hyphens, and collapse repeated hyphens. Empty or separator-only input returns an empty string. It is idempotent and preserves digits.
 
 #### Scenario: Underscore converted to hyphen
 - **WHEN** input is `Customer_Service`
@@ -31,28 +50,42 @@ The generator SHALL validate explicitly provided `packageName` against Java pack
 - **WHEN** input is `-my-project-`
 - **THEN** output is `my-project`
 
-#### Scenario: Standard combination
-- **WHEN** groupId=`com.acme`, artifactId=`orders-api`
-- **THEN** packageName=`com.acme.ordersapi`
+#### Scenario: Uppercase and special characters
+- **WHEN** input is `UPPERCASE` or `special!@#chars`
+- **THEN** output is `uppercase` and `special-chars` respectively
 
-#### Scenario: Java keywords legalized
-- **WHEN** artifactId contains Java keyword (e.g., `class`)
-- **THEN** keyword prefixed with `_` (e.g., `_class`)
+#### Scenario: Digits and empty input
+- **WHEN** input is `123numbers`, `''`, or `---`
+- **THEN** output is `123numbers`, `''`, and `''` respectively
 
-#### Scenario: Leading digit components prefixed with underscore
-- **WHEN** artifactId component starts with digit (e.g., `2fa`)
-- **THEN** component prefixed with `_` (e.g., `_2fa`)
+#### Scenario: Idempotence
+- **WHEN** an already normalized value is passed again
+- **THEN** the output is unchanged
 
-#### Scenario: Separators removed in package components
-- **WHEN** artifactId=`my-service`
-- **THEN** package component=`myservice` (not `my.service`)
+### Requirement: Explicit packageName validation
+
+The generator SHALL validate a non-empty explicit `packageName` with `validatePackageName` and reject invalid values with a controlled error instead of rewriting them. A derived packageName is used as-is; the generator does not revalidate it. `validatePackageName` SHALL return the discriminated union `{ valid: true }` or `{ valid: false, error }`, SHALL reject empty input, fewer than two dot-separated parts, empty segments (e.g. double dots), segments that are Java keywords/restricted literals (`true`, `false`, `null`, `_`), and segments that are not valid Java identifiers (leading digit or invalid characters). It SHALL NOT prefix keywords or digits with `_`.
 
 #### Scenario: Valid explicit packageName accepted
-- **WHEN** user provides `--packageName=com.acme.orders`
-- **THEN** value accepted if valid Java package
+- **WHEN** the user provides `--packageName=com.acme.orders`
+- **THEN** validation returns `{ valid: true }` with no error
 
-#### Scenario: Invalid explicit packageName rejected
-- **WHEN** user provides `--packageName=com.acme.123invalid`
-- **THEN** controlled error with clear message; no silent correction
+#### Scenario: Valid segments with underscore/digit
+- **WHEN** the package is `com.example.a_b` or `com.example.a1`
+- **THEN** validation returns `{ valid: true }`
 
+#### Scenario: Empty or single-part package
+- **WHEN** the package is empty or `com`
+- **THEN** validation returns an error about empty input or at least two parts
 
+#### Scenario: Invalid segment
+- **WHEN** a segment starts with a digit or contains an invalid character (e.g. `com.1example`, `com.ex@mple`, `com..example`)
+- **THEN** validation returns an `Invalid package name segment` error
+
+#### Scenario: Java keyword or restricted literal
+- **WHEN** a segment is `class`, `abstract`, `public`, `var`, `record`, `true`, `false`, `null`, or `_`
+- **THEN** validation returns a `Java keyword` error and does not rewrite the segment
+
+#### Scenario: Derived packageName is not revalidated
+- **WHEN** the generator generates without an explicit packageName
+- **THEN** it derives the packageName and uses it without a second validation call

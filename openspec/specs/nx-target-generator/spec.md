@@ -2,85 +2,83 @@
 
 ## Purpose
 
-TBD - specification derived from archived change.
+Build the target map for generated Maven/Gradle projects using Nx executors, with the optional Maven/Gradle Nx plugins and correct caching.
 
 ## Requirements
 
-### Requirement: Generate Maven targets per SPEC §8
-The target generator SHALL return Maven target configurations for: run, serve, start, stop, build, test, clean, install-dependencies.
+### Requirement: Maven targets
 
-#### Scenario: run target uses spring-boot:run
-- **WHEN** Maven project generated
-- **THEN** run target command = `./mvnw spring-boot:run`
+`getTargetsForBuildTool('maven')` SHALL return a `TargetsMap` with the following executor configurations:
 
-#### Scenario: serve target delegates to run
-- **WHEN** Maven project generated
-- **THEN** serve target has dependency on run target; no command of its own
+- `run`: `@nx/maven:maven` with `{ goals: ['spring-boot:run'] }`, `cache: false`
+- `serve`: `{ dependsOn: ['run'], cache: false }` (no command/executor of its own)
+- `start`: `@nx/maven:maven` with `{ goals: ['spring-boot:start'] }`, `cache: false`
+- `stop`: `@nx/maven:maven` with `{ goals: ['spring-boot:stop'] }`, `cache: false`
+- `build`: `@nx/maven:maven` with `{ phase: 'package' }`, `cache: true`
+- `test`: `@nx/maven:maven` with `{ phase: 'test' }`, `cache: true`
+- `clean`: `@nx/maven:maven` with `{ phase: 'clean' }`, `cache: false`
+- `install-dependencies`: `@nx/maven:maven` with `{ phase: 'install' }`, `cache: false`
 
-#### Scenario: start/stop targets use spring-boot:start/stop
-- **WHEN** Maven project generated
-- **THEN** start = `./mvnw spring-boot:start`; stop = `./mvnw spring-boot:stop`
+#### Scenario: Maven run/start/stop goals
+- **WHEN** the Maven map is built
+- **THEN** run runs `spring-boot:run`, start runs `spring-boot:start`, and stop runs `spring-boot:stop`
 
-#### Scenario: build target uses package
-- **WHEN** Maven project generated
-- **THEN** build target command = `./mvnw package`
+#### Scenario: Maven build/test/clean/install phases
+- **WHEN** the Maven map is built
+- **THEN** build uses the `package` phase, test uses `test`, clean uses `clean`, and install-dependencies uses `install`
 
-#### Scenario: test target uses test
-- **WHEN** Maven project generated
-- **THEN** test target command = `./mvnw test`
+#### Scenario: Maven caching
+- **WHEN** the Maven map is built
+- **THEN** build and test are cached and run/serve/start/stop/clean/install-dependencies are not
 
-#### Scenario: clean target uses clean
-- **WHEN** Maven project generated
-- **THEN** clean target command = `./mvnw clean`
+#### Scenario: serve delegates to run
+- **WHEN** the Maven map is built
+- **THEN** serve has `dependsOn: ['run']`, no executor/command, and `cache: false`
 
-#### Scenario: install-dependencies target uses install
-- **WHEN** Maven project generated
-- **THEN** install-dependencies target command = `./mvnw install`
+### Requirement: Gradle targets
 
-### Requirement: Generate Gradle targets per SPEC §8
-The target generator SHALL return Gradle target configurations for: run, serve, build, test, clean (no start/stop/install-dependencies).
+`getTargetsForBuildTool('gradle')` SHALL return a `TargetsMap` with:
 
-#### Scenario: run target uses bootRun
-- **WHEN** Gradle project generated
-- **THEN** run target command = `./gradlew bootRun`
+- `run`: `@nx/gradle:gradle` with `{ tasks: ['bootRun'] }`, `cache: false`
+- `serve`: `{ dependsOn: ['run'], cache: false }`
+- `build`: `@nx/gradle:gradle` with `{ tasks: ['build'] }`, `cache: true`
+- `test`: `@nx/gradle:gradle` with `{ tasks: ['test'] }`, `cache: true`
+- `clean`: `@nx/gradle:gradle` with `{ tasks: ['clean'] }`, `cache: false`
 
-#### Scenario: serve target delegates to run
-- **WHEN** Gradle project generated
-- **THEN** serve target has dependency on run target; no command of its own
+It SHALL NOT include `start`, `stop`, or `install-dependencies`.
 
-#### Scenario: build target uses build
-- **WHEN** Gradle project generated
-- **THEN** build target command = `./gradlew build`
+#### Scenario: Gradle run/build/test/clean tasks
+- **WHEN** the Gradle map is built
+- **THEN** run runs `bootRun`, build runs `build`, test runs `test`, and clean runs `clean`
 
-#### Scenario: test target uses test
-- **WHEN** Gradle project generated
-- **THEN** test target command = `./gradlew test`
+#### Scenario: Gradle caching
+- **WHEN** the Gradle map is built
+- **THEN** build and test are cached and run/serve/clean are not
 
-#### Scenario: clean target uses clean
-- **WHEN** Gradle project generated
-- **THEN** clean target command = `./gradlew clean`
+#### Scenario: serve delegates to run
+- **WHEN** the Gradle map is built
+- **THEN** serve has `dependsOn: ['run']`, no executor/command, and `cache: false`
 
-#### Scenario: No start/stop/install-dependencies for Gradle
-- **WHEN** Gradle project generated
-- **THEN** no start, stop, or install-dependencies targets created
+#### Scenario: No Maven-only targets for Gradle
+- **WHEN** the Gradle map is built
+- **THEN** it contains no start, stop, or install-dependencies target
 
-### Requirement: Cross-platform wrapper commands
-The target generator SHALL use wrapper scripts that work on Windows and Unix.
+### Requirement: Target union shape and optional plugins
 
-#### Scenario: Maven wrapper commands work on Windows
-- **WHEN** target executed on Windows
-- **THEN** `mvnw.cmd` used correctly
+Every target SHALL be exactly one of an executor config (`executor`, `options`, `cache`) or a depends-on config (`dependsOn`, `cache`); it SHALL NOT mix shapes or omit both. The plugin SHALL reference `@nx/maven:maven` and `@nx/gradle:gradle` by name string and SHALL NOT declare `@nx/maven` or `@nx/gradle` as dependencies; workspace users install those optional Nx plugins separately. Nx executes the executor in the project root, so generated configs SHALL NOT contain `cd` wrappers or direct `./mvnw`/`./gradlew` commands.
 
-#### Scenario: Maven wrapper commands work on Unix
-- **WHEN** target executed on Unix
-- **THEN** `mvnw` (executable) used correctly
+#### Scenario: Executor configs carry options and cache
+- **WHEN** a target map is built
+- **THEN** each executor target has an `executor`, an `options` object, and a boolean `cache`
 
-#### Scenario: Gradle wrapper commands work on Windows
-- **WHEN** target executed on Windows
-- **THEN** `gradlew.bat` used correctly
+#### Scenario: Depends-on targets have no command
+- **WHEN** the `serve` target is inspected for either build tool
+- **THEN** it has only `dependsOn` and `cache`, with no `executor`/`options`/command
 
-#### Scenario: Gradle wrapper commands work on Unix
-- **WHEN** target executed on Unix
-- **THEN** `gradlew` (executable) used correctly
+#### Scenario: Optional plugins are not declared
+- **WHEN** the plugin's dependencies are inspected
+- **THEN** `@nx/maven` and `@nx/gradle` are not dependencies; the executors are referenced by name
 
-
+#### Scenario: No direct wrapper commands
+- **WHEN** generated target configurations are inspected
+- **THEN** they contain no `./mvnw`, `./gradlew`, or `cd` command; execution goes through the Nx executor in the project root

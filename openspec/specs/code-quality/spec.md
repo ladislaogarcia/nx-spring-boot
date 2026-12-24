@@ -2,45 +2,54 @@
 
 ## Purpose
 
-TBD - specification derived from archived change.
+Build and type-check configuration for the Nx workspace: flat library outputs under `dist/libs/<lib>`, the plugin consuming built declarations, correct build outputs and cache keys, and real tests without placeholders.
 
 ## Requirements
 
-### Requirement: TypeScript configuration uses correct module resolution paths
-The project SHALL configure TypeScript paths to resolve `@libs/*` imports from built dist outputs rather than source files.
+### Requirement: Library builds produce flat dist outputs
 
-#### Scenario: Lib imports resolve from dist
-- **WHEN** building `@ladislaogarcia/nx-spring-boot` package
-- **THEN** `@libs/initializr/*`, `@libs/naming/*`, `@libs/zip/*`, `@libs/nx/*` resolve from `dist/` outputs
+Each library (`@ladislaogarcia/naming`, `@ladislaogarcia/initializr`, `@ladislaogarcia/zip`) SHALL build with `@nx/js:tsc` using `outputPath: dist/libs/<lib>`, `rootDir: libs/<lib>/src` in both the build options and `tsconfig.lib.json`, and `outputs: ["{options.outputPath}/**/*"]`. The build SHALL produce `dist/libs/<lib>/index.js`, `index.d.ts`, `lib/**`, and a `package.json` whose `main`/`types` point at the flat entry, and SHALL NOT contain a `src/` directory under `dist/libs/<lib>`.
 
-#### Scenario: No TS6059 rootDir errors
-- **WHEN** compiling the main package
-- **THEN** no "File is not under rootDir" errors for lib source files
+#### Scenario: Flat build output
+- **WHEN** a library is built
+- **THEN** `dist/libs/<lib>` contains the flat entry, declarations, `lib/` files, and `package.json`, with no `src/` directory
 
-### Requirement: All libraries build successfully with proper exports
-Each library SHALL build and export its public API via index.ts with correct declaration files.
+#### Scenario: Initializr consumes built naming declarations
+- **WHEN** the initializr library is built
+- **THEN** its `tsconfig.lib.json` maps `@libs/naming` to `dist/libs/naming/index.d.ts`, so the build consumes the declaration rather than source
 
-#### Scenario: initializr library builds and exports
-- **WHEN** running `nx build initializr`
-- **THEN** dist/libs/initializr/src/index.d.ts contains all public exports
+#### Scenario: Cache restore includes the full output
+- **WHEN** `dist/libs/<lib>` is deleted and the library is rebuilt without `--skip-nx-cache`
+- **THEN** Nx restores the outputs from cache because `outputs` covers `{options.outputPath}/**/*`
 
-#### Scenario: naming library builds and exports
-- **WHEN** running `nx build nx-spring-boot-naming`
-- **THEN** dist/nx-spring-boot/naming/src/index.d.ts contains naming utilities
+### Requirement: Plugin consumes built declarations and depends on libraries
 
-#### Scenario: zip library builds and exports
-- **WHEN** running `nx build nx-spring-boot-zip`
-- **THEN** dist/nx-spring-boot/zip/src/index.d.ts contains zip handler exports
+The plugin build SHALL resolve `@libs/initializr`, `@libs/naming`, and `@libs/zip` (including subpaths) to `dist/libs/<lib>/index` and `dist/libs/<lib>/lib/*`; SHALL declare implicit dependencies on the three libraries and `dependsOn: ["^build"]` on its build; and SHALL emit `dist/index.js`, `dist/index.d.ts`, `dist/generator.js`, `dist/schema.json`, `dist/generators.json`, `dist/package.json`, and `dist/README.md`. It SHALL NOT reference a nonexistent `@libs/nx` package or a `dist/.../src/...` path.
 
-#### Scenario: nx library builds and exports
-- **WHEN** running `nx build nx-spring-boot-nx`
-- **THEN** dist/nx-spring-boot/nx/src/index.d.ts contains target generator exports
+#### Scenario: Plugin builds against library outputs
+- **WHEN** the plugin is built after its library dependencies
+- **THEN** it resolves the three libraries from `dist/libs/<lib>/index` and `.../lib/*`, and the build emits the plugin outputs listed above
 
-### Requirement: No placeholder test files in libraries
-Libraries SHALL NOT contain placeholder test files (nx-spring-boot-*.spec.ts) that test nothing.
+#### Scenario: No rootDir leaks
+- **WHEN** the plugin or a library is compiled
+- **THEN** no "File is not under rootDir" errors occur for library source files
 
-#### Scenario: Placeholder tests removed or replaced
-- **WHEN** inspecting lib source directories
-- **THEN** no nx-spring-boot-*.spec.ts files exist, or they contain meaningful tests
+#### Scenario: No nonexistent alias
+- **WHEN** imports and build paths are inspected
+- **THEN** only `@libs/initializr`, `@libs/naming`, and `@libs/zip` are used; `@libs/nx/*` is absent
 
+#### Scenario: Base vs build paths
+- **WHEN** the base `tsconfig.base.json` and the plugin/library build tsconfigs are compared
+- **THEN** the base maps `@libs/*` to sources for editor/type-check convenience, while plugin and initializr build configs map to flat `dist` outputs
 
+### Requirement: Real tests, no placeholders
+
+The workspace SHALL contain meaningful unit tests for the libraries and generator, and SHALL NOT contain placeholder test files that test nothing.
+
+#### Scenario: Real test files exist
+- **WHEN** the library and generator test files are inspected
+- **THEN** they contain assertions covering the client, naming, ZIP extraction/validation, generator flow, and generator configuration, as described in the test-coverage spec
+
+#### Scenario: Placeholder files are absent
+- **WHEN** the lib and plugin source directories are inspected
+- **THEN** no `nx-spring-boot-*.spec.ts` placeholder files exist
