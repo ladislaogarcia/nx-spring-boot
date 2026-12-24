@@ -16,10 +16,8 @@
   "dependencies": {
     "@nx/devkit": "24.1.1",
     "adm-zip": "0.6.1",
-    "axios": "^1.22.0",
     "create-nx-workspace": "24.1.1",
-    "inquirer": "14.2.2",
-    "zod": "^4.6.7"
+    "inquirer": "14.2.2"
   },
   "devDependencies": {
     "@commitlint/cli": "21.2.3",
@@ -39,6 +37,7 @@
     "@types/inquirer": "9.0.10",
     "@types/jest": "30.0.0",
     "@types/node": "22.20.4",
+    "ajv": "6.15.0",
     "esbuild": "0.27.7",
     "eslint": "9.39.5",
     "eslint-config-prettier": "10.1.8",

@@ -38,12 +38,6 @@
       ],
       "@libs/zip/*": [
         "./libs/zip/src/lib/*"
-      ],
-      "@libs/workflow-scripts": [
-        "./libs/workflow-scripts/src/index.ts"
-      ],
-      "@libs/workflow-scripts/*": [
-        "./libs/workflow-scripts/src/lib/*"
       ]
     }
   },
