@@ -1,0 +1,17 @@
+{
+  "name": "@ladislaogarcia/nx-spring-boot-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/nx-spring-boot-e2e/src",
+  "projectType": "application",
+  "tags": [],
+  "targets": {
+    "e2e": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/packages/nx-spring-boot-e2e"],
+      "options": {
+        "jestConfig": "packages/nx-spring-boot-e2e/jest.config.ts",
+        "passWithNoTests": true
+      }
+    }
+  }
+}

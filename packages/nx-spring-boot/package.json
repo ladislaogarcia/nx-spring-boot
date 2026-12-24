@@ -5,6 +5,26 @@
   "description": "Nx generator to create Spring Boot applications from Spring Initializr",
   "main": "./index.js",
   "types": "./index.d.ts",
+  "author": "Ladislao Garcia",
+  "license": "MIT",
+  "keywords": [
+    "nx",
+    "spring-boot",
+    "spring-initializr",
+    "generator",
+    "java"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ladislaogarcia/nx-spring-boot.git"
+  },
+  "homepage": "https://github.com/ladislaogarcia/nx-spring-boot#readme",
+  "bugs": {
+    "url": "https://github.com/ladislaogarcia/nx-spring-boot/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "dependencies": {
     "@nx/devkit": "24.1.1",
     "adm-zip": "0.6.1",
@@ -20,7 +40,6 @@
     "package.json"
   ],
   "generators": "./generators.json",
-  "license": "MIT",
   "publishConfig": {
     "access": "public"
   }

@@ -3,6 +3,16 @@
 Genera una aplicación Spring Boot desde [Spring Initializr](https://start.spring.io/)
 dentro de un workspace Nx.
 
+## Instalación
+
+```bash
+npm i @ladislaogarcia/nx-spring-boot
+# o
+npm add @ladislaogarcia/nx-spring-boot
+# o
+nx add @ladislaogarcia/nx-spring-boot
+```
+
 ## Uso
 
 ```bash
