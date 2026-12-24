@@ -2,6 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "outDir": "../../dist/libs/zip",
+    "rootDir": "src",
     "declaration": true,
     "declarationMap": true,
     "inlineSources": true,

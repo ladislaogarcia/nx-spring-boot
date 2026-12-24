@@ -7,10 +7,11 @@
     "build": {
       "executor": "@nx/js:tsc",
       "outputs": [
-        "{projectRoot}/dist"
+        "{options.outputPath}/**/*"
       ],
       "options": {
         "outputPath": "dist/libs/zip",
+        "rootDir": "libs/zip/src",
         "main": "libs/zip/src/index.ts",
         "tsConfig": "libs/zip/tsconfig.lib.json",
         "assets": [

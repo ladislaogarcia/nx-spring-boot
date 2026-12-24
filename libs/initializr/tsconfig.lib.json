@@ -2,12 +2,13 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "outDir": "../../dist/libs/initializr",
+    "rootDir": "src",
     "declaration": true,
     "declarationMap": true,
     "inlineSources": true,
     "types": ["node"],
     "paths": {
-      "@libs/naming": ["../../dist/libs/naming/src/index.d.ts"]
+      "@libs/naming": ["../../dist/libs/naming/index.d.ts"]
     }
   },
   "include": ["src/**/*"],

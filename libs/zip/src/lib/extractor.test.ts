@@ -1,8 +1,5 @@
 import * as fs from 'fs';
-import * as path from 'path';
-import * as os from 'os';
 import { downloadZip, extractAndFlatten, cleanupTempDir } from './extractor';
-import type { ExtractedProject } from './extractor';
 
 // Mock fetch and fs
 jest.mock('fs', () => ({

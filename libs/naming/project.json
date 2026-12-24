@@ -7,10 +7,11 @@
     "build": {
       "executor": "@nx/js:tsc",
       "outputs": [
-        "{projectRoot}/dist"
+        "{options.outputPath}/**/*"
       ],
       "options": {
         "outputPath": "dist/libs/naming",
+        "rootDir": "libs/naming/src",
         "main": "libs/naming/src/index.ts",
         "tsConfig": "libs/naming/tsconfig.lib.json",
         "assets": [

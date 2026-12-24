@@ -1,5 +1,7 @@
 import type {
   InitializrMetadata,
+  InitializrType,
+  RawInitializrGroup,
   RawInitializrMetadata,
   ResolveSelectionsOptions,
   ResolvedSelections,
@@ -59,13 +61,8 @@ export class InitializrClient {
   resolve(metadata: InitializrMetadata, options: ResolveSelectionsOptions): ResolvedSelections {
     const projectPath = options.projectPath ?? 'apps/demo';
 
-    const defaults = <T extends { id: string; default?: boolean }>(
-      list: readonly T[] | undefined,
-      id?: string,
-    ) => list?.find((o) => o.default) ?? list?.find((o) => o.id === id);
-
-    const buildToolId = options.buildTool ?? defaults(metadata.buildTools, 'maven-build')?.id;
-    const languageId = options.language ?? defaults(metadata.languages, 'java')?.id;
+    const buildToolId = options.buildTool ?? findDefaultOption(metadata.buildTools, 'maven-build')?.id;
+    const languageId = options.language ?? findDefaultOption(metadata.languages, 'java')?.id;
 
     const buildTool = this.findOrThrow(metadata.buildTools, buildToolId, 'buildTool');
     const language = this.findOrThrow(metadata.languages, languageId, 'language');
@@ -81,21 +78,21 @@ export class InitializrClient {
 
     const bootVersion = this.findOrThrow(
       metadata.bootVersions,
-      options.bootVersion ?? defaults(metadata.bootVersions)?.id,
+      options.bootVersion ?? findDefaultOption(metadata.bootVersions)?.id,
       'bootVersion',
     );
     const packaging = this.findOrThrow(
       metadata.packagings,
-      options.packaging ?? defaults(metadata.packagings, 'jar')?.id,
+      options.packaging ?? findDefaultOption(metadata.packagings, 'jar')?.id,
       'packaging',
     );
     const javaVersion = this.findOrThrow(
       metadata.javaVersions,
-      options.javaVersion ?? defaults(metadata.javaVersions, '17')?.id,
+      options.javaVersion ?? findDefaultOption(metadata.javaVersions, '17')?.id,
       'javaVersion',
     );
 
-    const propertiesFormatId = options.propertiesFormat ?? defaults(metadata.propertiesFormats)?.id ?? 'properties';
+    const propertiesFormatId = options.propertiesFormat ?? findDefaultOption(metadata.propertiesFormats)?.id ?? 'properties';
     const dependencies = options.dependencies ?? [];
 
     const artifactId = options.artifactId ?? projectPath.split('/').pop() ?? 'demo';
@@ -139,6 +136,12 @@ export class InitializrClient {
     return `${INITIALIZR_URL}/starter.zip?${params.toString()}`;
   }
 
+  /** Limpia el caché de metadata para permitir una nueva descarga. */
+  clearMetadataCache(): void {
+    this.metadataCache = null;
+    this.metadataPromise = null;
+  }
+
   /* ------------------------------------------------------------------ */
   /* Privados                                                           */
   /* ------------------------------------------------------------------ */
@@ -160,7 +163,7 @@ export class InitializrClient {
     return this.normalizeMetadata(raw as RawInitializrMetadata);
   }
 
-  private normalizeMetadata(raw: RawInitializrMetadata): InitializrMetadata {
+  normalizeMetadata(raw: RawInitializrMetadata): InitializrMetadata {
     const types = this.normalizeTypes(raw.type);
     return {
       types,
@@ -186,11 +189,14 @@ export class InitializrClient {
     }));
   }
 
-  private normalizeTypes(group?: any): any[] {
-    return this.normalizeGroup(group)
-      .filter((value: any) => value.tags?.format === 'project')
-      .map((value: any) => ({
-        ...value,
+  private normalizeTypes(group?: RawInitializrGroup): InitializrType[] {
+    return (group?.values ?? [])
+      .filter((value) => value.tags?.format === 'project')
+      .map((value) => ({
+        id: value.id,
+        name: value.name,
+        description: value.description,
+        default: value.id === group?.default,
         build: value.tags?.build ?? '',
         dialect: value.tags?.dialect ?? DEFAULT_DIALECT,
       }));
@@ -214,7 +220,7 @@ export class InitializrClient {
     return [...derived.values()];
   }
 
-  private findTypeFor(metadata: InitializrMetadata, buildToolId: string, languageId: string): any | undefined {
+  findTypeFor(metadata: InitializrMetadata, buildToolId: string, languageId: string): InitializrType | undefined {
     const build = buildToolId.replace(/-build$/, '');
     return metadata.types.find((type) => type.build === build && type.dialect === languageId);
   }
@@ -236,3 +242,55 @@ export class InitializrClient {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* API funcional de compatibilidad                                    */
+/* ------------------------------------------------------------------ */
+
+/** Limpia el caché compartido del {@link InitializrClient}. */
+export function clearMetadataCache(): void {
+  InitializrClient.getInstance().clearMetadataCache();
+}
+
+/** Descarga y cachea la metadata de Initializr (ver {@link InitializrClient.fetchMetadata}). */
+export function fetchInitializrMetadata(): Promise<InitializrMetadata> {
+  return InitializrClient.getInstance().fetchMetadata();
+}
+
+/** Normaliza la metadata cruda de Initializr (ver {@link InitializrClient.normalizeMetadata}). */
+export function normalizeMetadata(raw: RawInitializrMetadata): InitializrMetadata {
+  return InitializrClient.getInstance().normalizeMetadata(raw);
+}
+
+/** Resuelve selecciones del usuario contra la metadata de Initializr (ver {@link InitializrClient.resolve}). */
+export function resolveSelections(
+  metadata: InitializrMetadata,
+  options: ResolveSelectionsOptions,
+): ResolvedSelections {
+  return InitializrClient.getInstance().resolve(metadata, options);
+}
+
+/** Construye la URL del ZIP del starter para las selecciones dadas (ver {@link InitializrClient.zipUrl}). */
+export function getProjectZipUrl(selections: ResolvedSelections): string {
+  return InitializrClient.getInstance().zipUrl(selections);
+}
+
+/** Localiza el tipo de proyecto para una combinación de build tool e idioma (ver {@link InitializrClient.findTypeFor}). */
+export function findTypeFor(
+  metadata: InitializrMetadata,
+  buildToolId: string,
+  languageId: string,
+): InitializrType | undefined {
+  return InitializrClient.getInstance().findTypeFor(metadata, buildToolId, languageId);
+}
+
+/**
+ * Finds the option flagged `default`, falling back to `fallbackId` when given.
+ * Returns `undefined` for an empty list instead of pretending `options[0]`
+ * is a default: callers decide whether absence is an error or a silent skip.
+ */
+export function findDefaultOption<T extends { id: string; default?: boolean }>(
+  options: readonly T[],
+  fallbackId?: string,
+): T | undefined {
+  return options.find((o) => o.default) ?? options.find((o) => o.id === fallbackId);
+}

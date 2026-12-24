@@ -1,5 +1,4 @@
 import * as fs from 'fs';
-import * as path from 'path';
 import { validateExtractedProject } from './validator';
 import type { ValidationResult } from './validator';
 import type { ExtractedProject } from './extractor';
