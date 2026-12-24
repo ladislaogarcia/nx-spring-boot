@@ -52,6 +52,9 @@
         }
       }
     },
+    "test": {
+      "outputs": ["{projectRoot}/coverage"]
+    },
     "nx-release-publish": {
       "options": {
         "packageRoot": "dist/create-nx-spring-boot"

@@ -9,12 +9,12 @@ import type {
   ResolveSelectionsOptions,
 } from '@libs/initializr';
 import type { ExtractedProject, ValidationResult } from '@libs/zip';
-import { createProjectGenerator } from './generator';
+import { SpringBootProjectGenerator } from './generator';
 import type { GeneratorDependencies } from './interfaces';
 import type { ProjectGeneratorSchema } from './schema';
 
 /**
- * Typed fakes injected through `createProjectGenerator`. No module mocking:
+ * Typed fakes injected through `SpringBootProjectGenerator`. No module mocking:
  * the generator's ports (`InitializrGateway`, `ArchiveGateway`, `Prompter`)
  * are substituted directly, so a signature change breaks compilation here
  * instead of silently passing through a `jest.mock`.
