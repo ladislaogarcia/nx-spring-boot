@@ -1,6 +1,6 @@
 {
   "name": "@ladislaogarcia/create-nx-spring-boot",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "type": "commonjs",
   "description": "Create an Nx workspace configured with the Spring Boot plugin",
   "main": "./index.js",
