@@ -394,6 +394,64 @@ describe('projectGenerator', () => {
     });
   });
 
+  describe('target parity in generated projects', () => {
+    it('registers the Maven and Gradle target sets for every preset combination', async () => {
+      const cases = [
+        {
+          buildTool: 'maven-build',
+          projectType: 'maven-project',
+          language: 'java',
+          validationBuildTool: 'maven' as const,
+          expected: ['build', 'clean', 'install-dependencies', 'run', 'serve', 'start', 'stop', 'test'],
+        },
+        {
+          buildTool: 'gradle-build',
+          projectType: 'gradle-project',
+          language: 'java',
+          validationBuildTool: 'gradle' as const,
+          expected: ['build', 'clean', 'run', 'serve', 'test'],
+        },
+        {
+          buildTool: 'gradle-build',
+          projectType: 'gradle-project-kotlin',
+          language: 'kotlin',
+          validationBuildTool: 'gradle' as const,
+          expected: ['build', 'clean', 'run', 'serve', 'test'],
+        },
+      ];
+
+      for (const testCase of cases) {
+        const tree = createTreeWithEmptyWorkspace();
+        const deps: GeneratorDependencies = {
+          ...fake.deps,
+          archive: {
+            ...fake.deps.archive,
+            validate: (): ValidationResult => ({
+              valid: true,
+              buildTool: testCase.validationBuildTool,
+            }),
+          },
+        };
+
+        await new SpringBootProjectGenerator(deps).generate(tree, {
+          ...baseOptions,
+          buildTool: testCase.buildTool,
+          projectType: testCase.projectType,
+          language: testCase.language,
+        });
+
+        const project = readProjectConfiguration(tree, 'test-app');
+        const targets = project.targets ?? {};
+        expect(Object.keys(targets).sort()).toEqual(testCase.expected);
+        if (testCase.validationBuildTool === 'gradle') {
+          expect(targets).not.toHaveProperty('start');
+          expect(targets).not.toHaveProperty('stop');
+          expect(targets).not.toHaveProperty('install-dependencies');
+        }
+      }
+    });
+  });
+
   describe('Maven root aggregator', () => {
     it('should create a root POM aggregator with the generated module', async () => {
       const tree = createTreeWithEmptyWorkspace();

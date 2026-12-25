@@ -37,7 +37,6 @@
     "index.d.ts",
     "generator.js",
     "preset.js",
-    "ng-add.js",
     "preset-schema.json",
     "schema.json",
     "generators.json",
@@ -47,5 +46,9 @@
   "generators": "./generators.json",
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "jest": "30.3.0",
+    "ts-jest": "29.4.13"
   }
 }

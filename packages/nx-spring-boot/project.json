@@ -24,6 +24,7 @@
         "{workspaceRoot}/dist/index.js",
         "{workspaceRoot}/dist/index.d.ts",
         "{workspaceRoot}/dist/generator.js",
+        "{workspaceRoot}/dist/preset.js",
         "{workspaceRoot}/dist/schema.json",
         "{workspaceRoot}/dist/generators.json",
         "{workspaceRoot}/dist/package.json",
@@ -35,8 +36,7 @@
         "main": "packages/nx-spring-boot/src/index.ts",
         "additionalEntryPoints": [
           "packages/nx-spring-boot/src/generator.ts",
-          "packages/nx-spring-boot/src/preset.ts",
-          "packages/nx-spring-boot/src/ng-add.ts"
+          "packages/nx-spring-boot/src/preset.ts"
         ],
         "outputPath": "dist",
         "tsConfig": "packages/nx-spring-boot/tsconfig.lib.json",

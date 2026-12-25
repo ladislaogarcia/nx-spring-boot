@@ -17,7 +17,15 @@ export default [
                     // (import("adm-zip")) in the published bundle, which the project
                     // graph cannot see; it is a real runtime dependency.
                     ignoredDependencies: [
-                        "adm-zip"
+                        "adm-zip",
+                        // Referenced by executor name string in generated targets
+                        // (@nx/maven:maven, @nx/gradle:gradle) rather than imported,
+                        // so the project graph cannot see the usage.
+                        "@nx/maven",
+                        "@nx/gradle",
+                        // Test-only transformer declared in devDependencies;
+                        // dependency-checks validates the dependencies block only.
+                        "ts-jest"
                     ]
                 }
             ]

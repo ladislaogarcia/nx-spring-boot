@@ -8,6 +8,23 @@
       "type": "string",
       "description": "Workspace-relative path of the generated application",
       "default": "apps/demo"
+    },
+    "buildTool": {
+      "type": "string",
+      "enum": ["maven-build", "gradle-build"],
+      "description": "Build tool of the generated application",
+      "default": "maven-build"
+    },
+    "language": {
+      "type": "string",
+      "enum": ["java", "groovy", "kotlin"],
+      "description": "Language of the generated application",
+      "default": "java"
+    },
+    "projectType": {
+      "type": "string",
+      "enum": ["maven-project", "gradle-project", "gradle-project-kotlin"],
+      "description": "Initializr project Type; incoherent values are derived from buildTool and language"
     }
   },
   "additionalProperties": true

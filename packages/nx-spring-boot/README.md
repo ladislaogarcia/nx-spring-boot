@@ -60,7 +60,19 @@ Si no se pasa `--bootVersion`, se usa la versión por defecto de Initializr
 ## Targets
 
 Los targets generados son `run`, `serve`, `build`, `test` y `clean`; los de
-Maven añaden `start`, `stop` e `install-dependencies`.
+Maven añaden `start`, `stop` e `install-dependencies`. Gradle no genera esos
+tres últimos.
+
+| Target | Maven | Gradle |
+| --- | --- | --- |
+| `run` | `spring-boot:run` | Gradle `bootRun` |
+| `serve` | depende de `run` | depende de `run` |
+| `start` | `spring-boot:start` | no generado |
+| `stop` | `spring-boot:stop` | no generado |
+| `build` | fase Maven `package` (cacheable) | Gradle `build` (cacheable) |
+| `test` | fase Maven `test` (cacheable) | Gradle `test` (cacheable) |
+| `clean` | fase Maven `clean` | Gradle `clean` |
+| `install-dependencies` | fase Maven `install` | no generado |
 
 - **Gradle**: los targets ejecutan el wrapper Gradle del proyecto generado
   (`apps/demo`), no la raíz del workspace.
@@ -72,11 +84,15 @@ Maven añaden `start`, `stop` e `install-dependencies`.
 
 ## Preset y creador
 
-El paquete incluye un generador `preset` que crea una aplicación Maven/Java por
-defecto en `apps/demo` reutilizando el generador de proyectos:
+El paquete incluye un generador `preset` que crea una aplicación reutilizando
+el generador de proyectos. Por defecto es Maven/Java en `apps/demo`; acepta
+`buildTool`, `language` y `projectType` para elegir cualquiera de las seis
+combinaciones. Las combinaciones incoherentes de `projectType` se derivan de
+`buildTool`/`language` en lugar de generarse inconsistentes:
 
 ```bash
 nx generate @ladislaogarcia/nx-spring-boot:preset --appPath apps/demo
+nx generate @ladislaogarcia/nx-spring-boot:preset --appPath apps/demo --buildTool gradle-build --language kotlin
 ```
 
 El creador `@ladislaogarcia/create-nx-spring-boot` usa ese preset para crear un
@@ -99,13 +115,11 @@ El paquete publicado contiene el compilado plano en la raíz de `dist`:
 
 - `index.js` / `index.d.ts`: API pública.
 - `generator.js`: implementación del generador de proyectos.
-- `preset.js`: generador `preset` (aplicación Maven/Java por defecto).
-- `ng-add.js`: generador `ng-add` (sin operaciones; `nx add` instala y
-  registra el paquete).
+- `preset.js`: generador `preset` (Maven/Java por defecto; acepta build tool,
+  idioma y project Type).
 - `preset-schema.json`: esquema del generador `preset`.
 - `schema.json`: JSON Schema del generador de proyectos.
-- `generators.json`: registro de los generadores (`project`, `preset`,
-  `ng-add`) para Nx.
+- `generators.json`: registro de los generadores (`project`, `preset`) para Nx.
 - `package.json`: manifiesto del paquete.
 
 ## Licencia
