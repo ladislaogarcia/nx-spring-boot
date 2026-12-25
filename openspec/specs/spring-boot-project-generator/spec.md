@@ -174,7 +174,7 @@ The generator SHALL clean the ZIP temp directory (the parent of the downloaded Z
 
 ### Requirement: Generated structure and targets
 
-The generator SHALL copy the validated starter's contents and register the Nx project; it does not author the starter's build files. The generated Nx project configuration SHALL use `projectType: application` and the targets for the detected build tool. Maven projects carry run, serve, start, stop, build, test, clean, and install-dependencies; Gradle projects carry run, serve, build, test, and clean; `serve` depends on `run` and has no command of its own. Target details are defined by the Nx target generator.
+The generator SHALL copy the validated starter's contents and register the Nx project; it does not author the starter's build files. For Maven, the generator SHALL also create or update a root POM aggregator that includes the generated module, because the Maven executor resolves the workspace reactor from the root POM. The generated Nx project configuration SHALL use `projectType: application` and the targets for the detected build tool. Maven projects carry run, serve, start, stop, build, test, clean, and install-dependencies; Gradle projects carry run, serve, build, test, and clean; `serve` depends on `run` and has no command of its own. Target details are defined by the Nx target generator.
 
 #### Scenario: Maven project structure
 - **WHEN** a Maven JAR starter is generated
@@ -187,6 +187,18 @@ The generator SHALL copy the validated starter's contents and register the Nx pr
 #### Scenario: Maven targets
 - **WHEN** a Maven project is generated
 - **THEN** the registered targets are the Maven set, including `install-dependencies`
+
+#### Scenario: Maven root aggregator is created
+- **WHEN** a Maven project is generated in a workspace without a root aggregator
+- **THEN** the generator creates `pom.xml` with packaging `pom` and a `<module>` pointing to the generated project path
+
+#### Scenario: Existing Maven aggregator is updated
+- **WHEN** a Maven project is generated in a workspace whose root POM is an aggregator
+- **THEN** the generator adds the module without duplicating an entry that is already present
+
+#### Scenario: Non-aggregator root POM is not modified
+- **WHEN** a Maven project is generated and the root POM is not an aggregator
+- **THEN** the generator leaves the root POM unchanged
 
 #### Scenario: Gradle targets
 - **WHEN** a Gradle project is generated

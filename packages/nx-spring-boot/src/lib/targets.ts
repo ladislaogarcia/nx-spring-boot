@@ -3,11 +3,10 @@
  * (@nx/maven:maven or @nx/gradle:gradle). Nx executes the executor in the
  * project's root directory by default, so no manual `cd` wrapping is needed.
  *
- * @nx/maven and @nx/gradle are NOT declared as dependencies of this plugin.
- * They are optional Nx plugins that the workspace user installs separately
- * (e.g. `nx add @nx/maven` and `nx add @nx/gradle`). The executors are
- * referenced by name string in `getTargetsForBuildTool`, so no import is
- * needed here.
+ * @nx/maven and @nx/gradle are declared as direct dependencies of this plugin
+ * in `packages/nx-spring-boot/package.json` (`24.1.1`, aligned with the
+ * workspace Nx version). The executors are referenced by name string in
+ * `getTargetsForBuildTool`, so no import is needed here.
  */
 export interface ExecutorTargetConfig {
   executor: string;
@@ -59,10 +58,10 @@ export function getTargetsForBuildTool(buildTool: 'maven' | 'gradle'): TargetsMa
   }
 
   return {
-    run: { executor: '@nx/gradle:gradle', options: { tasks: ['bootRun'] }, cache: false },
+    run: { executor: '@nx/gradle:gradle', options: { taskName: 'bootRun' }, cache: false },
     serve: { dependsOn: ['run'], cache: false },
-    build: { executor: '@nx/gradle:gradle', options: { tasks: ['build'] }, cache: true },
-    test: { executor: '@nx/gradle:gradle', options: { tasks: ['test'] }, cache: true },
-    clean: { executor: '@nx/gradle:gradle', options: { tasks: ['clean'] }, cache: false },
+    build: { executor: '@nx/gradle:gradle', options: { taskName: 'build' }, cache: true },
+    test: { executor: '@nx/gradle:gradle', options: { taskName: 'test' }, cache: true },
+    clean: { executor: '@nx/gradle:gradle', options: { taskName: 'clean' }, cache: false },
   };
 }

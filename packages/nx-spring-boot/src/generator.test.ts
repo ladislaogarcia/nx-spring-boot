@@ -394,6 +394,56 @@ describe('projectGenerator', () => {
     });
   });
 
+  describe('Maven root aggregator', () => {
+    it('should create a root POM aggregator with the generated module', async () => {
+      const tree = createTreeWithEmptyWorkspace();
+
+      await generate(tree, { ...baseOptions });
+
+      const rootPom = tree.read('pom.xml', 'utf-8') ?? '';
+      expect(rootPom).toContain('<packaging>pom</packaging>');
+      expect(rootPom).toContain('<module>apps/test-app</module>');
+      expect(rootPom).toContain('<groupId>com.example</groupId>');
+      expect(rootPom).toContain('<artifactId>test-app-aggregator</artifactId>');
+    });
+
+    it('should add new Maven modules to an existing aggregator without duplicates', async () => {
+      const tree = createTreeWithEmptyWorkspace();
+      tree.write(
+        'pom.xml',
+        `<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.example</groupId>
+  <artifactId>root</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+  <modules>
+    <module>apps/first</module>
+  </modules>
+</project>`,
+      );
+
+      await generate(tree, { ...baseOptions });
+      await generate(tree, { ...baseOptions, name: 'apps/second', artifactId: 'second' });
+
+      const rootPom = tree.read('pom.xml', 'utf-8') ?? '';
+      expect(rootPom.match(/<module>apps\/first<\/module>/g)).toHaveLength(1);
+      expect(rootPom.match(/<module>apps\/test-app<\/module>/g)).toHaveLength(1);
+      expect(rootPom.match(/<module>apps\/second<\/module>/g)).toHaveLength(1);
+    });
+
+    it('should leave a non-aggregator root POM unchanged', async () => {
+      const tree = createTreeWithEmptyWorkspace();
+      tree.write('pom.xml', '<project><artifactId>standalone</artifactId></project>');
+
+      await generate(tree, { ...baseOptions });
+
+      expect(tree.read('pom.xml', 'utf-8')).toBe(
+        '<project><artifactId>standalone</artifactId></project>',
+      );
+    });
+  });
+
   describe('interactive mode', () => {
     it('should prompt for every selection in order and derive buildTool/language from the type', async () => {
       const tree = createTreeWithEmptyWorkspace();

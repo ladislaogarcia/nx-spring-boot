@@ -35,11 +35,11 @@ describe('getTargetsForBuildTool', () => {
     const gradle = getTargetsForBuildTool('gradle');
 
     expect(gradle).toEqual({
-      run: { executor: '@nx/gradle:gradle', options: { tasks: ['bootRun'] }, cache: false },
+      run: { executor: '@nx/gradle:gradle', options: { taskName: 'bootRun' }, cache: false },
       serve: { dependsOn: ['run'], cache: false },
-      build: { executor: '@nx/gradle:gradle', options: { tasks: ['build'] }, cache: true },
-      test: { executor: '@nx/gradle:gradle', options: { tasks: ['test'] }, cache: true },
-      clean: { executor: '@nx/gradle:gradle', options: { tasks: ['clean'] }, cache: false },
+      build: { executor: '@nx/gradle:gradle', options: { taskName: 'build' }, cache: true },
+      test: { executor: '@nx/gradle:gradle', options: { taskName: 'test' }, cache: true },
+      clean: { executor: '@nx/gradle:gradle', options: { taskName: 'clean' }, cache: false },
     });
     expect(gradle).not.toHaveProperty('start');
     expect(gradle).not.toHaveProperty('stop');

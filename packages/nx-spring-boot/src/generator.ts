@@ -60,6 +60,9 @@ export class SpringBootProjectGenerator {
     }
 
     this.registerProject(tree, identity, validation.buildTool);
+    if (validation.buildTool === 'maven') {
+      this.ensureMavenAggregator(tree, identity, selections);
+    }
     await formatFiles(tree);
   }
 
@@ -156,6 +159,7 @@ export class SpringBootProjectGenerator {
         selections.artifactId,
       );
       if (!validation.valid) {
+        this.deps.archive.cleanup(extracted.extractDir);
         throw new Error(`ZIP validation failed:\n${validation.errors.join('\n')}`);
       }
       return { extracted, validation };
@@ -207,6 +211,72 @@ export class SpringBootProjectGenerator {
       sourceRoot: `${identity.path}/src`,
       targets: getTargetsForBuildTool(buildTool),
     });
+  }
+
+  /**
+   * Crea o actualiza el POM agregador raíz para un proyecto Maven. El ejecutor
+   * @nx/maven mantiene el grafo de proyectos basado en el POM raíz, así que un
+   * módulo Maven solo se construye si está incluido en un reactor. Si el POM
+   * raíz no existe o es un agregador, se añade el módulo; si el POM raíz no es
+   * un agregador, se deja intacto para no reescribir el proyecto del usuario.
+   */
+  private ensureMavenAggregator(
+    tree: Tree,
+    identity: ProjectIdentity,
+    selections: ResolvedSelections,
+  ): void {
+    const rootPom = 'pom.xml';
+    const moduleTag = `<module>${identity.path}</module>`;
+
+    if (!tree.exists(rootPom)) {
+      tree.write(
+        rootPom,
+        [
+          '<?xml version="1.0" encoding="UTF-8"?>',
+          '<project xmlns="http://maven.apache.org/POM/4.0.0"',
+          '         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"',
+          '         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">',
+          '  <modelVersion>4.0.0</modelVersion>',
+          `  <groupId>${selections.groupId}</groupId>`,
+          `  <artifactId>${selections.artifactId}-aggregator</artifactId>`,
+          '  <version>1.0.0</version>',
+          '  <packaging>pom</packaging>',
+          '  <modules>',
+          `    ${moduleTag}`,
+          '  </modules>',
+          '</project>',
+          '',
+        ].join('\n'),
+      );
+      return;
+    }
+
+    const content = tree.read(rootPom, 'utf-8') ?? '';
+    if (content.includes(moduleTag)) {
+      return;
+    }
+
+    const modulesMatch = content.match(/<modules>([\s\S]*?)<\/modules>/);
+    if (modulesMatch) {
+      tree.write(
+        rootPom,
+        content.replace(
+          modulesMatch[0],
+          `<modules>${modulesMatch[1]}    ${moduleTag}\n  </modules>`,
+        ),
+      );
+      return;
+    }
+
+    if (/<packaging>\s*pom\s*<\/packaging>/.test(content)) {
+      tree.write(
+        rootPom,
+        content.replace(
+          /<\/project>/,
+          `  <modules>\n    ${moduleTag}\n  </modules>\n</project>`,
+        ),
+      );
+    }
   }
 }
 
