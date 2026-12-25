@@ -48,7 +48,7 @@ The client SHALL map the standard Initializr grouped payload (`type`, `language`
 
 ### Requirement: Resolve selections with defaults
 
-The client SHALL resolve selections against metadata, applying defaults: `projectPath` `apps/demo`, build tool `maven-build`, language `java`, packaging `jar`, Java version `17`, properties format from metadata (falling back to `properties`), boot version from metadata, dependencies `[]`, groupId `com.example`, artifactId from the last path segment, and packageName derived from groupId and artifactId. When `projectType` is omitted, it SHALL be derived from the build tool and language; an explicit `projectType` takes precedence.
+The client SHALL resolve selections against metadata, applying defaults: `projectPath` `apps/demo`, build tool `maven-build`, language `java`, packaging `jar`, Java version `17`, properties format from metadata (falling back to `properties`), boot version from metadata, dependencies `[]`, groupId `com.example`, artifactId from the last path segment, and packageName derived from groupId and artifactId. When `projectType` is omitted, it SHALL be derived from the build tool and language. When `projectType` is explicit, its `build` and `dialect` tags SHALL determine the resolved build tool (`<build>-build`) and language, and explicit `buildTool`/`language` values that are inconsistent with it SHALL be rejected. An explicit project type without a build tag SHALL be rejected rather than falling back to a default build tool.
 
 #### Scenario: Initializr defaults are used
 - **WHEN** only `projectPath` is provided
@@ -61,6 +61,22 @@ The client SHALL resolve selections against metadata, applying defaults: `projec
 #### Scenario: No project type for the combination
 - **WHEN** the build tool and language have no matching project type
 - **THEN** resolution throws `Initializr has no project type for build tool "<build>" and language "<language>"`
+
+#### Scenario: Explicit project type derives build tool and language
+- **WHEN** `projectType` is `gradle-project` and `buildTool`/`language` are omitted
+- **THEN** the result uses `gradle-build`, `groovy`, and `gradle-project`
+
+#### Scenario: Incompatible explicit project type and build tool
+- **WHEN** `projectType` is `gradle-project` and `buildTool` is `maven-build`
+- **THEN** resolution throws an error naming the incompatible project type and build tool
+
+#### Scenario: Incompatible explicit project type and language
+- **WHEN** `projectType` is `gradle-project` and `language` is `java`
+- **THEN** resolution throws an error naming the incompatible project type and language
+
+#### Scenario: Project type without a build tag
+- **WHEN** an explicit project type has no build tag
+- **THEN** resolution throws instead of falling back to a default build tool
 
 #### Scenario: Unknown explicit id
 - **WHEN** an explicit option has an id absent from metadata

@@ -258,6 +258,38 @@ describe('Initializr Client', () => {
       ).toThrow('Initializr has no project type for build tool "maven-build" and language "kotlin"');
     });
 
+    it('should derive build tool and language from an explicit project type', () => {
+      const result = resolveSelections(metadata, { ...baseOptions, projectType: 'gradle-project' });
+
+      expect(result.projectType).toBe('gradle-project');
+      expect(result.buildTool).toBe('gradle-build');
+      expect(result.language).toBe('groovy');
+      expect(getProjectZipUrl(result)).toContain('build=gradle-build');
+      expect(getProjectZipUrl(result)).toContain('language=groovy');
+    });
+
+    it('should reject an explicit project type that is incompatible with an explicit build tool', () => {
+      expect(() =>
+        resolveSelections(metadata, { ...baseOptions, projectType: 'gradle-project', buildTool: 'maven-build' })
+      ).toThrow('Incompatible projectType "gradle-project" with buildTool "maven-build"');
+    });
+
+    it('should reject an explicit project type that is incompatible with an explicit language', () => {
+      expect(() =>
+        resolveSelections(metadata, { ...baseOptions, projectType: 'gradle-project', language: 'java' })
+      ).toThrow('Incompatible projectType "gradle-project" with language "java"');
+    });
+
+    it('should reject an explicit project type without a build tag', () => {
+      const metadataWithoutBuild = normalizeMetadata({
+        type: { values: [{ id: 'weird-project', name: 'Weird', tags: { format: 'project' } }] },
+      });
+
+      expect(() =>
+        resolveSelections(metadataWithoutBuild, { ...baseOptions, projectType: 'weird-project' })
+      ).toThrow('does not define a build tool');
+    });
+
     it('should throw for an unknown explicit id', () => {
       expect(() => resolveSelections(metadata, { ...baseOptions, bootVersion: '1.2.3' })).toThrow(
         'Could not find bootVersion with id "1.2.3"'

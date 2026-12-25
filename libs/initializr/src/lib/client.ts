@@ -61,16 +61,23 @@ export class InitializrClient {
   resolve(metadata: InitializrMetadata, options: ResolveSelectionsOptions): ResolvedSelections {
     const projectPath = options.projectPath ?? 'apps/demo';
 
-    const buildToolId = options.buildTool ?? findDefaultOption(metadata.buildTools, 'maven-build')?.id;
-    const languageId = options.language ?? findDefaultOption(metadata.languages, 'java')?.id;
+    const explicitProjectType =
+      options.projectType != null
+        ? this.findOrThrow(metadata.types, options.projectType, 'projectType')
+        : undefined;
+
+    if (explicitProjectType) {
+      this.assertCompatibleWithProjectType(explicitProjectType, options.buildTool, options.language);
+    }
+
+    const buildToolId = this.resolveBuildToolId(metadata, options, explicitProjectType);
+    const languageId = this.resolveLanguageId(metadata, options, explicitProjectType);
 
     const buildTool = this.findOrThrow(metadata.buildTools, buildToolId, 'buildTool');
     const language = this.findOrThrow(metadata.languages, languageId, 'language');
 
     const projectType =
-      options.projectType != null
-        ? this.findOrThrow(metadata.types, options.projectType, 'projectType')
-        : this.findTypeFor(metadata, buildTool.id, language.id);
+      explicitProjectType ?? this.findTypeFor(metadata, buildTool.id, language.id);
 
     if (!projectType) {
       throw new Error(`Initializr has no project type for build tool "${buildTool.id}" and language "${language.id}"`);
@@ -223,6 +230,54 @@ export class InitializrClient {
   findTypeFor(metadata: InitializrMetadata, buildToolId: string, languageId: string): InitializrType | undefined {
     const build = buildToolId.replace(/-build$/, '');
     return metadata.types.find((type) => type.build === build && type.dialect === languageId);
+  }
+
+  private resolveBuildToolId(
+    metadata: InitializrMetadata,
+    options: ResolveSelectionsOptions,
+    projectType: InitializrType | undefined,
+  ): string | undefined {
+    if (projectType == null) {
+      return options.buildTool ?? findDefaultOption(metadata.buildTools, 'maven-build')?.id;
+    }
+
+    if (!projectType.build) {
+      throw new Error(`Project type "${projectType.id}" does not define a build tool`);
+    }
+
+    return options.buildTool ?? `${projectType.build}-build`;
+  }
+
+  private resolveLanguageId(
+    metadata: InitializrMetadata,
+    options: ResolveSelectionsOptions,
+    projectType: InitializrType | undefined,
+  ): string | undefined {
+    if (projectType == null) {
+      return options.language ?? findDefaultOption(metadata.languages, 'java')?.id;
+    }
+
+    return options.language ?? (projectType.dialect || 'java');
+  }
+
+  private assertCompatibleWithProjectType(
+    projectType: InitializrType,
+    buildToolId: string | undefined,
+    languageId: string | undefined,
+  ): void {
+    const expectedBuildToolId = `${projectType.build}-build`;
+    if (buildToolId != null && buildToolId !== expectedBuildToolId) {
+      throw new Error(
+        `Incompatible projectType "${projectType.id}" with buildTool "${buildToolId}"`,
+      );
+    }
+
+    const expectedLanguageId = projectType.dialect || 'java';
+    if (languageId != null && languageId !== expectedLanguageId) {
+      throw new Error(
+        `Incompatible projectType "${projectType.id}" with language "${languageId}"`,
+      );
+    }
   }
 
   private findOrThrow<T extends { id: string }>(options: T[], id: string | undefined, label: string): T {
