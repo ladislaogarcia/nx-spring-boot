@@ -20,23 +20,23 @@
 
 ## 4. Installation verification (Verdaccio)
 
-- [ ] 4.1 Publish both packages to the local Verdaccio registry with tag `e2e`.
-- [ ] 4.2 Create a clean Nx workspace and install the plugin with `npm i @ladislaogarcia/nx-spring-boot`.
-- [ ] 4.3 Verify `npm add @ladislaogarcia/nx-spring-boot` works in an existing workspace.
-- [ ] 4.4 Verify `nx add @ladislaogarcia/nx-spring-boot` registers the plugin.
-- [ ] 4.5 Verify the plugin's generator is listed in `nx list` and runnable.
+- [x] 4.1 Publish both packages to the local Verdaccio registry with tag `e2e`.
+- [x] 4.2 Create a clean Nx workspace and install the plugin with `npm i @ladislaogarcia/nx-spring-boot`.
+- [x] 4.3 Verify `npm add @ladislaogarcia/nx-spring-boot` works in an existing workspace (plugin 0.1.2 declared/installed; `nx list` shows the plugin generators).
+- [x] 4.4 Verify `nx add @ladislaogarcia/nx-spring-boot` registers the plugin (workspace declares `^0.1.2`, installs 0.1.2, `nx list` shows the plugin generators).
+- [x] 4.5 Verify the plugin's generator is listed in `nx list` and runnable.
 
 ## 5. Creator command end-to-end
 
-- [ ] 5.1 Run `npx @ladislaogarcia/create-nx-spring-boot <workspace-name>` in a temp directory.
-- [ ] 5.2 Verify the created workspace builds and the Spring Boot app compiles.
-- [ ] 5.3 Document the exact command in both READMEs.
+- [x] 5.1 Run `npx @ladislaogarcia/create-nx-spring-boot <workspace-name>` in a temp directory.
+- [x] 5.2 Verify the created workspace builds and the Spring Boot app compiles.
+- [x] 5.3 Document the exact command in both READMEs (including the preset/creator flow, the six build-tool/language combinations, the Maven root aggregator and the default Boot version).
 
 ## 6. CI integration
 
-- [ ] 6.1 Add a CI step/job that runs `npm pack --dry-run` for both packages.
-- [ ] 6.2 Add a CI step that validates `package.json` fields.
-- [ ] 6.3 Add a CI step that runs the installation and creator smoke tests (optional, may be slow).
+- [x] 6.1 Add a CI step/job that runs `npm pack --dry-run` for both packages.
+- [x] 6.2 Add a CI step that validates `package.json` fields (the npm-publish-readiness test via `--testPathPatterns`).
+- [x] 6.3 Add a CI job that installs the packed plugin tarball in a clean workspace, runs the preset and builds the app (optional, may be slow). The creator-against-registry E2E is covered by 5.1/5.2 with the local Verdaccio.
 
 ## 7. Documentation
 

@@ -73,5 +73,11 @@ Ambos paquetes tienen `publishConfig.access: public` y `release.manifestRootsToU
 ## Open Questions
 
 - ¿Se quiere publicar el creador como `create-nx-spring-boot` (sin scope) además de `@ladislaogarcia/create-nx-spring-boot`? (npm convention para `npx create-*`).
+
+  > **Answer:** Si
 - ¿Se requiere `engines.node` con versión mínima?
+
+  > **Answer:** Si
 - ¿Se añade `repository`/`homepage`/`bugs` a package.json?
+
+  > **Answer:** Si
