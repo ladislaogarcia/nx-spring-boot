@@ -262,6 +262,31 @@ describe('projectGenerator', () => {
         generate(tree, { ...baseOptions, artifactId: 'Test_App' }),
       ).rejects.toThrow('artifactId must be lowercase kebab-case');
     });
+
+    it.each([
+      ['../outside', 'parent traversal'],
+      ['apps/../../outside', 'parent traversal outside the workspace'],
+      ['/tmp/outside', 'absolute POSIX path'],
+      ['C:\\outside', 'absolute Windows path'],
+      ['apps/./demo', 'current-directory segment'],
+      ['apps//demo', 'empty segment'],
+    ])('should reject an invalid project path (%s)', async (name: string) => {
+      const tree = createTreeWithEmptyWorkspace();
+
+      await expect(generate(tree, { ...baseOptions, name })).rejects.toThrow('Invalid project path');
+      expect(fake.resolveRequests).toHaveLength(0);
+      expect(fake.downloadUrls).toHaveLength(0);
+      expect(fake.cleanupCalls).toHaveLength(0);
+    });
+
+    it('should accept a valid nested workspace-relative path', async () => {
+      const tree = createTreeWithEmptyWorkspace();
+
+      await generate(tree, { ...baseOptions, name: 'services/orders/api', artifactId: 'api' });
+
+      expect(tree.exists('services/orders/api/pom.xml')).toBe(true);
+      expect(readProjectConfiguration(tree, 'api').root).toBe('services/orders/api');
+    });
   });
 
   describe('non-interactive mode', () => {

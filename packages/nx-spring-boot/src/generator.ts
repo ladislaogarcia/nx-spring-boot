@@ -69,8 +69,35 @@ export class SpringBootProjectGenerator {
 
   private deriveProjectIdentity(options: ProjectGeneratorSchema): ProjectIdentity {
     // Normaliza separadores de Windows: las raíces de proyectos Nx son rutas POSIX.
-    const projectPath = (options.name ?? 'apps/demo').replace(/\\/g, '/');
+    const projectPath = this.validateProjectPath(options.name ?? 'apps/demo');
     return { path: projectPath, name: projectPath.split('/').pop() ?? 'demo' };
+  }
+
+  /**
+   * Valida que la ruta del proyecto sea relativa al workspace y normalizada.
+   * Rechaza rutas absolutas, segmentos "."/".." y segmentos vacíos para que
+   * ninguna entrada pueda escribir fuera del workspace ni registrar una raíz
+   * inválida en project.json.
+   */
+  private validateProjectPath(rawPath: string): string {
+    const projectPath = rawPath.replace(/\\/g, '/');
+
+    if (projectPath === '') {
+      throw new Error(`Invalid project path "${rawPath}": expected a workspace-relative path`);
+    }
+
+    if (projectPath.startsWith('/') || /^[A-Za-z]:/.test(projectPath)) {
+      throw new Error(`Invalid project path "${rawPath}": absolute paths are not allowed`);
+    }
+
+    const segments = projectPath.split('/');
+    if (segments.some((segment) => segment === '' || segment === '.' || segment === '..')) {
+      throw new Error(
+        `Invalid project path "${rawPath}": "." and ".." segments and empty segments are not allowed`,
+      );
+    }
+
+    return projectPath;
   }
 
   /* ------------------------------------------------------------------ */

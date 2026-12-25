@@ -116,6 +116,26 @@ The generator SHALL validate, before any Tree write: the target path does not ex
 
 Known gap: an empty-string `packageName` or `artifactId` is falsy, so the generator skips its validation and passes it to resolution; the current tests do not cover that case.
 
+### Requirement: Workspace-relative project path
+
+The generator SHALL validate `name` before any Tree write, prompt, download, or resolution, and SHALL reject a path that is absolute, contains `.` or `..` segments, or contains empty path segments. Backslashes SHALL be normalized to `/` before validation, so Windows separators cannot be used to escape the workspace. A valid path SHALL be POSIX-relative, normalized, and used as the project root and Nx project name source.
+
+#### Scenario: Parent traversal is rejected
+- **WHEN** `name` is `../outside` or `apps/../../outside`
+- **THEN** it throws an `Invalid project path` error and no resolution, download, or Tree write occurs
+
+#### Scenario: Absolute paths are rejected
+- **WHEN** `name` is `/tmp/outside` or `C:\outside`
+- **THEN** it throws an `Invalid project path` error and no Tree write occurs
+
+#### Scenario: Non-normalized segments are rejected
+- **WHEN** `name` contains a `.` segment, a `..` segment, or an empty segment (for example `apps/./demo` or `apps//demo`)
+- **THEN** it throws an `Invalid project path` error before any Tree write
+
+#### Scenario: Valid workspace-relative path is accepted
+- **WHEN** `name` is `apps/demo` or `services/orders/api`
+- **THEN** the generator uses it as the project path and registers the Nx project there
+
 ### Requirement: Copy, cleanup, registration, and formatting
 
 After ZIP validation, the generator SHALL copy all files from the extracted project root into the Nx Tree at the project path using POSIX-relative paths, clean the extraction directory in a `finally`, register the project with `root`, `projectType: application`, `sourceRoot: <path>/src`, and targets from `getTargetsForBuildTool(validation.buildTool)`, and format the Tree.
