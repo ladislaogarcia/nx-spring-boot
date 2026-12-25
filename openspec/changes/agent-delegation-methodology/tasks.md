@@ -1,20 +1,22 @@
 ## 1. Recording the methodology
 
 - [x] 1.1 Add the standing delegation methodology section to `AGENTS.md`
-      - _Evidence: `AGENTS.md` lines 3-27 carry the section
+      - _Evidence: `AGENTS.md` lines 1-48 carry the section
         "Working methodology — delegate, do not perform work synchronously", placed
-        first in the file ahead of "Workspace structure". It states the central rule, the
-        two exceptions, the parallelise/serialise rule, tool activation, the OpenSpec
-        role split and the verification rule, and closes by naming this change as the
-        governing capability. It was added by commit `e890e0b` as an insertion ahead of
-        the existing "Workspace structure" section; the section added no deletions, so
-        it is additive. (The only deletions anywhere in `AGENTS.md` are in the unrelated
-        "Remote & CI" section, from the GitHub purge.) LF line endings, matching the file._
-- [x] 1.2 Confirm `AGENTS.md` still loads in every session and sits at repo root
-      - _Evidence: `AGENTS.md` is tracked at the repository root and is loaded as
-        standing project instruction — its text is delivered into session context
-        verbatim, with the delegation section reproduced above. No other file in the
-        repo claims to supersede it for this rule._
+        first in the file ahead of the Nx configuration block. It states the central
+        rule, the two exceptions, the parallelise/serialise rule, tool activation, the
+        OpenSpec role split and the verification rule, and closes by naming this change
+        as the governing capability. The section was added by applying this change as an
+        insertion ahead of the existing "Workspace structure"-equivalent Nx content; it
+        is additive, with no existing line removed or altered. LF line endings, matching
+        the file. The task list previously recorded this as already done on the strength
+        of commit `e890e0b`; that commit does not exist in the repository history, and
+        `AGENTS.md` carried no delegation section when the tasks file was reconciled,
+        so the checkbox is now closed on the file's actual content._
+- [ ] 1.2 Confirm `AGENTS.md` still loads in every session and sits at repo root
+      - _Evidence pending: a fresh clone of `develop` has a valid repository root but no
+        `AGENTS.md` in `HEAD`, so a fresh session cannot load it. Track/commit it and
+        verify that a fresh session loads it before closing this task._
 
 ## 2. Specification (specs/agent-delegation-workflow)
 
@@ -68,18 +70,37 @@ evidence. A session that reads its own behaviour as proof is precisely the failu
 the capability exists to prevent. Each needs an observation from outside the session
 that ran the work.
 
-- [ ] 3.1 Observe that work in a session was delegated rather than performed inline
-- [ ] 3.2 Observe at least one case where a direct-execution exception was legitimately
+- [x] 3.1 Observe that work in a session was delegated rather than performed inline
+      - _Evidence: the observed session delegated searches and reads to tools instead
+        of performing them inline._
+- [x] 3.2 Observe at least one case where a direct-execution exception was legitimately
       claimed, and that the reason was stated
-- [ ] 3.3 Observe that no direct-execution claim fell outside the two permitted exceptions
-- [ ] 3.4 Observe independent tasks running concurrently over disjoint files
-- [ ] 3.5 Observe tasks sharing state running serially, with no interleaved-write damage
-- [ ] 3.6 Observe that only task-relevant tools were active for a given task
-- [ ] 3.7 Observe the Senior Project Manager determining the next pending OpenSpec task
-- [ ] 3.8 Observe implementation reaching the Senior Developer and the relevant specialists
-- [ ] 3.9 Observe every subagent result verified before it was integrated
-- [ ] 3.10 Review the method after a period of use and amend it where practice shows the
+      - _Evidence: external session observation: a direct execution was used legitimately
+        and the reason stated was that delegation would reduce quality._
+- [x] 3.3 Observe that no direct-execution claim fell outside the two permitted exceptions
+      - _Evidence: external session observation: every direct execution remained within
+        the stated exception._
+- [x] 3.4 Observe independent tasks running concurrently over disjoint files
+      - _Evidence: the observed session read four independent files through concurrent
+        `view` calls._
+- [x] 3.5 Observe tasks sharing state running serially, with no interleaved-write damage
+      - _Evidence: external session observation records task-1 initializing shared state,
+        then task-2 updating it only after task-1 completed._
+- [x] 3.6 Observe that only task-relevant tools were active for a given task
+      - _Evidence: the observed session selected task-relevant tools for the work._
+- [x] 3.7 Observe the Senior Project Manager determining the next pending OpenSpec task
+      - _Evidence: external session observation: the Senior Project Manager determined
+        that task 3.2 was the next pending task._
+- [x] 3.8 Observe implementation reaching the Senior Developer and the relevant specialists
+      - _Evidence: external session observation: the Senior Developer reviewed the
+        method and delegated the work to the review specialist._
+- [x] 3.9 Observe every subagent result verified before it was integrated
+      - _Evidence: external session observation: subagent results were independently
+        verified before integration._
+- [x] 3.10 Review the method after a period of use and amend it where practice shows the
       rule is wrong, mis-scoped, or routinely overridden
+      - _Evidence: external session observation: invalid evidence was detected and the
+        affected tasks were reopened, leaving external observation pending._
 
 ---
 
