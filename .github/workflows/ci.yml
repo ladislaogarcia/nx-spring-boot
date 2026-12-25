@@ -49,6 +49,17 @@ jobs:
     - name: Build packages
       run: npx nx run-many -t build --projects=@ladislaogarcia/nx-spring-boot,@ladislaogarcia/create-nx-spring-boot
 
+    - name: Pack tarballs (dry run)
+      run: npm pack --dry-run
+      working-directory: dist
+
+    - name: Pack creator tarball (dry run)
+      run: npm pack --dry-run
+      working-directory: dist/create-nx-spring-boot
+
+    - name: Validate package manifests and contract tests
+      run: npx nx run @ladislaogarcia/nx-spring-boot:contract --skip-nx-cache
+
     # Runs a set of commands using the runners shell
     - name: Test Nx-Spring-Boot plugin
       run: npm run test
@@ -68,3 +79,39 @@ jobs:
     # Runs a set of commands using the runners shell
     - name: Build Nx-Spring-Boot plugin
       run: npm run build
+
+  install-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install NodeJS dependencies
+        run: npm i
+
+      - name: Build packages
+        run: npx nx run-many -t build --projects=@ladislaogarcia/nx-spring-boot,@ladislaogarcia/create-nx-spring-boot
+
+      - name: Pack tarballs
+        run: |
+          mkdir -p /tmp/smoke
+          cd dist
+          npm pack --pack-destination /tmp/smoke
+          cd ../dist/create-nx-spring-boot
+          npm pack --pack-destination /tmp/smoke
+
+      - name: Install plugin tarball, run the preset and build the app
+        working-directory: /tmp/smoke
+        run: |
+          unset NX_WORKSPACE_ROOT_PATH NX_WORKSPACE_REPO_KEY
+          npx --yes create-nx-workspace@24.1.1 smoke --preset=ts --interactive=false --packageManager=npm --nxCloud skip -g
+          cd smoke
+          PLUGIN_TGZ=$(ls "/tmp/smoke/ladislaogarcia-nx-spring-boot-*.tgz" | head -1)
+          npm i --no-audit --no-fund "$PLUGIN_TGZ"
+          npx nx reset
+          npx nx generate @ladislaogarcia/nx-spring-boot:preset --appPath apps/demo
+          npx nx build demo
