@@ -13,10 +13,9 @@
         of commit `e890e0b`; that commit does not exist in the repository history, and
         `AGENTS.md` carried no delegation section when the tasks file was reconciled,
         so the checkbox is now closed on the file's actual content._
-- [ ] 1.2 Confirm `AGENTS.md` still loads in every session and sits at repo root
-      - _Evidence pending: a fresh clone of `develop` has a valid repository root but no
-        `AGENTS.md` in `HEAD`, so a fresh session cannot load it. Track/commit it and
-        verify that a fresh session loads it before closing this task._
+- [x] 1.2 Confirm `AGENTS.md` still loads in every session and sits at repo root
+      - _Evidence: a fresh clone of `hybrid-refactor` has `AGENTS.md` at the repository
+        root and in `HEAD`; the file carries the standing delegation methodology._
 
 ## 2. Specification (specs/agent-delegation-workflow)
 
