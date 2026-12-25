@@ -1,8 +1,8 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-const ROOT = join(__dirname, '..'); // packages/nx-spring-boot
-const DIST = join(__dirname, '../../..', 'dist'); // workspace root dist
+const ROOT = join(__dirname, '../..'); // packages/nx-spring-boot
+const DIST = join(__dirname, '../../../../', 'dist'); // workspace root dist
 
 /**
  * Guard tests for the single-source-of-truth contract:

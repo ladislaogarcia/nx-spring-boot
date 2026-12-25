@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 
-const WORKSPACE_ROOT = join(__dirname, '../../..');
+const WORKSPACE_ROOT = join(__dirname, '../../../..');
 const PLUGIN_ROOT = join(WORKSPACE_ROOT, 'packages/nx-spring-boot');
 const CREATOR_ROOT = join(WORKSPACE_ROOT, 'packages/create-nx-spring-boot');
 const PLUGIN_DIST = join(WORKSPACE_ROOT, 'dist');

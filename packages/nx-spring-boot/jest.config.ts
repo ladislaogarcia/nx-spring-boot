@@ -8,6 +8,7 @@ const config: JestConfigWithTsJest = {
     '^.+\\.[tj]s$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.spec.json' }],
   },
   testMatch: ['**/*.spec.ts', '**/*.test.ts'],
+  testPathIgnorePatterns: ['<rootDir>/tests/contract'],
   moduleNameMapper: {
     '^@libs/([^/]+)$': '<rootDir>/../../libs/$1/src/index.ts',
     '^@libs/([^/]+)/(.*)$': '<rootDir>/../../libs/$1/src/lib/$2',

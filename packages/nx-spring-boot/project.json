@@ -108,6 +108,14 @@
         "command": "tsc --noEmit -p tsconfig.lib.json"
       }
     },
+    "contract": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build", "declaration"],
+      "options": {
+        "cwd": "packages/nx-spring-boot",
+        "command": "jest --config jest.contract.config.ts"
+      }
+    },
     "test": {
       "outputs": [
         "{workspaceRoot}/coverage/{projectRoot}",
