@@ -5,6 +5,15 @@
       "schema": "./schema.json",
       "description": "Create a Spring Boot application from Spring Initializr",
       "x-use-standalone-layout": true
+    },
+    "preset": {
+      "factory": "./preset",
+      "schema": "./preset-schema.json",
+      "description": "Initialize an Nx workspace with a Spring Boot application"
+    },
+    "ng-add": {
+      "factory": "./ng-add",
+      "description": "Add the Spring Boot plugin to an existing workspace"
     }
   }
 }

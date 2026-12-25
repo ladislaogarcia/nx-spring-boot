@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "$id": "PresetGenerator",
+  "title": "Spring Boot Preset",
+  "type": "object",
+  "properties": {
+    "appPath": {
+      "type": "string",
+      "description": "Workspace-relative path of the generated application",
+      "default": "apps/demo"
+    }
+  },
+  "additionalProperties": true
+}

@@ -13,13 +13,29 @@ describe('Generators configuration', () => {
     expect(() => JSON.parse(content)).not.toThrow();
   });
 
-  it('should expose only the project generator', () => {
+  it('should expose the project, preset and ng-add generators', () => {
     const content = JSON.parse(fs.readFileSync(generatorsPath, 'utf-8'));
     const generators = content.generators;
-    
-    expect(generators).toHaveProperty('project');
-    expect(generators).not.toHaveProperty('preset');
-    expect(Object.keys(generators)).toHaveLength(1);
+
+    expect(Object.keys(generators).sort()).toEqual(['ng-add', 'preset', 'project']);
+  });
+
+  it('should have correct preset generator configuration', () => {
+    const content = JSON.parse(fs.readFileSync(generatorsPath, 'utf-8'));
+    const presetGen = content.generators.preset;
+
+    expect(presetGen).toHaveProperty('factory');
+    expect(presetGen).toHaveProperty('schema');
+    expect(presetGen.factory).toContain('./preset');
+    expect(presetGen.schema).toContain('./preset-schema.json');
+  });
+
+  it('should have correct ng-add generator configuration', () => {
+    const content = JSON.parse(fs.readFileSync(generatorsPath, 'utf-8'));
+    const ngAddGen = content.generators['ng-add'];
+
+    expect(ngAddGen).toHaveProperty('factory');
+    expect(ngAddGen.factory).toContain('./ng-add');
   });
 
   it('should have correct project generator configuration', () => {

@@ -1,6 +1,6 @@
 {
   "name": "@ladislaogarcia/nx-spring-boot",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "type": "commonjs",
   "description": "Nx generator to create Spring Boot applications from Spring Initializr",
   "main": "./index.js",
@@ -26,6 +26,8 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
+    "@nx/gradle": "24.1.1",
+    "@nx/maven": "24.1.1",
     "@nx/devkit": "24.1.1",
     "adm-zip": "0.6.1",
     "inquirer": "14.2.2"
@@ -34,6 +36,9 @@
     "index.js",
     "index.d.ts",
     "generator.js",
+    "preset.js",
+    "ng-add.js",
+    "preset-schema.json",
     "schema.json",
     "generators.json",
     "README.md",
