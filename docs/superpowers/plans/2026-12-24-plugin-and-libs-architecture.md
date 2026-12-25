@@ -40,7 +40,7 @@
 
 **Interfaces:**
 - Consume: `GeneratorDependencies.archive.extractAndFlatten`, `validate`, `cleanup`.
-- Produce: `getTargetsForBuildTool()` continúa devolviendo `@nx/maven:maven` o `@nx/gradle:gradle`; el package manifest del plugin incluye ambos ejecutors en versión `24.1.1`.
+- Produce: `getTargetsForBuildTool()` continúa devolviendo `@nx/maven:maven` o `@nx/gradle:gradle`; el package manifest del plugin incluye ambos executors en versión `24.1.1`.
 
 - [ ] **Paso 1: Añadir prueba de regresión para la limpieza en fallo de validación**
 

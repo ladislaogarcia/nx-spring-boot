@@ -27,7 +27,7 @@ Resolver los tres hallazgos de revisión (publicación, disponibilidad de execut
 
 ## Restricciones y validación
 
-- No se ha podido consultar documentación externa actual de Nx porque Context7 rechazó la autenticación; antes de implementar detalles dependientes de Nx se verificará el soporte disponible en la versión instalada o se informará de cualquier limitación.
+- Context7 se usará para verificar los detalles de Nx que dependan de la versión; la autenticación ya está disponible y se consultó la documentación relevante durante la planificación.
 - Cada movimiento de archivos debe actualizar sus referencias en la misma fase.
 - Verificación prevista: pruebas focalizadas del generador y targets; lint, type-check, build y tests Nx relevantes; inspección del contenido de `dist` y del paquete; validación del workflow y de la configuración Nx de publicación sin publicar realmente en npm.
 
