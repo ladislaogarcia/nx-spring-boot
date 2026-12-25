@@ -1,9 +1,6 @@
-# Clean Workspace
-
-Remove all extra and not necessary code in files and folders.
-
-Source: workspace
-
+---
+name: clean-workspace
+description: Remove all extra and not necessary code in files and folders.
 ---
 
 # Clean Workspace
