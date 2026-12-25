@@ -12,7 +12,7 @@
   },
   "private": true,
   "workspaces": [
-    "packages"
+    "packages/*"
   ],
   "dependencies": {
     "@nx/devkit": "24.1.1",
