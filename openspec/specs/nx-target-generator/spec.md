@@ -65,7 +65,7 @@ It SHALL NOT include `start`, `stop`, or `install-dependencies`.
 
 ### Requirement: Target union shape and optional plugins
 
-Every target SHALL be exactly one of an executor config (`executor`, `options`, `cache`) or a depends-on config (`dependsOn`, `cache`); it SHALL NOT mix shapes or omit both. The plugin SHALL reference `@nx/maven:maven` and `@nx/gradle:gradle` by name string and SHALL NOT declare `@nx/maven` or `@nx/gradle` as dependencies; workspace users install those optional Nx plugins separately. Nx executes the executor in the project root, so generated configs SHALL NOT contain `cd` wrappers or direct `./mvnw`/`./gradlew` commands.
+Every target SHALL be exactly one of an executor config (`executor`, `options`, `cache`) or a depends-on config (`dependsOn`, `cache`); it SHALL NOT mix shapes or omit both. The plugin SHALL declare `@nx/maven` and `@nx/gradle` as direct dependencies, because generated targets reference their executors by name string (`@nx/maven:maven` and `@nx/gradle:gradle`) and consumers must resolve them without installing optional plugins. Plugin lint SHALL ignore those two packages in `@nx/dependency-checks` with a documented comment explaining the executor-name-string usage. The target map SHALL include the Maven targets `run`, `serve`, `start`, `stop`, `build`, `test`, `clean` and `install-dependencies`, and the Gradle targets `run`, `serve`, `build`, `test` and `clean`; the Gradle map SHALL NOT include `start`, `stop` or `install-dependencies`.
 
 #### Scenario: Executor configs carry options and cache
 - **WHEN** a target map is built
@@ -75,10 +75,29 @@ Every target SHALL be exactly one of an executor config (`executor`, `options`, 
 - **WHEN** the `serve` target is inspected for either build tool
 - **THEN** it has only `dependsOn` and `cache`, with no `executor`/`options`/command
 
-#### Scenario: Optional plugins are not declared
+#### Scenario: Optional plugins are declared and ignored by dependency-checks
 - **WHEN** the plugin's dependencies are inspected
-- **THEN** `@nx/maven` and `@nx/gradle` are not dependencies; the executors are referenced by name
+- **THEN** `@nx/maven` and `@nx/gradle` are dependencies, and `@nx/dependency-checks` ignores them with a documented comment for the executor-name-string usage
 
 #### Scenario: No direct wrapper commands
 - **WHEN** generated target configurations are inspected
 - **THEN** they contain no `./mvnw`, `./gradlew`, or `cd` command; execution goes through the Nx executor in the project root
+
+### Requirement: Target parity coverage
+
+The project SHALL cover Maven and Gradle target parity in tests and documentation. Maven SHALL expose the full set of eight targets and Gradle the five targets, with no Maven-only target present in the Gradle map and no Gradle-only target present in the Maven map beyond the documented additions. The README SHALL document both target sets and the Maven-specific targets explicitly.
+
+#### Scenario: Maven-only targets are not in Gradle
+
+- **WHEN** the Gradle target map is compared with the Maven map
+- **THEN** `start`, `stop` and `install-dependencies` are absent from the Gradle map
+
+#### Scenario: README documents the matrix
+
+- **WHEN** the README targets section is read
+- **THEN** it lists the common targets, the Maven-only targets and the Gradle-only behavior, and the documentation matrix matches the generated targets
+
+#### Scenario: Generated project targets
+
+- **WHEN** a preset or project generator creates a Maven or Gradle application in a test
+- **THEN** the registered project targets match the target map for that build tool
