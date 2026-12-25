@@ -67,7 +67,7 @@ export class InitializrClient {
         : undefined;
 
     if (explicitProjectType) {
-      this.assertCompatibleWithProjectType(explicitProjectType, options.buildTool, options.language);
+      this.assertCompatibleBuildTool(explicitProjectType, options.buildTool);
     }
 
     const buildToolId = this.resolveBuildToolId(metadata, options, explicitProjectType);
@@ -77,7 +77,9 @@ export class InitializrClient {
     const language = this.findOrThrow(metadata.languages, languageId, 'language');
 
     const projectType =
-      explicitProjectType ?? this.findTypeFor(metadata, buildTool.id, language.id);
+      explicitProjectType ??
+      this.findTypeFor(metadata, buildTool.id, language.id) ??
+      this.findTypeForBuild(metadata, buildTool.id);
 
     if (!projectType) {
       throw new Error(`Initializr has no project type for build tool "${buildTool.id}" and language "${language.id}"`);
@@ -232,6 +234,14 @@ export class InitializrClient {
     return metadata.types.find((type) => type.build === build && type.dialect === languageId);
   }
 
+  private findTypeForBuild(
+    metadata: InitializrMetadata,
+    buildToolId: string,
+  ): InitializrType | undefined {
+    const build = buildToolId.replace(/-build$/, '');
+    return metadata.types.find((type) => type.build === build);
+  }
+
   private resolveBuildToolId(
     metadata: InitializrMetadata,
     options: ResolveSelectionsOptions,
@@ -260,22 +270,14 @@ export class InitializrClient {
     return options.language ?? (projectType.dialect || 'java');
   }
 
-  private assertCompatibleWithProjectType(
+  private assertCompatibleBuildTool(
     projectType: InitializrType,
     buildToolId: string | undefined,
-    languageId: string | undefined,
   ): void {
     const expectedBuildToolId = `${projectType.build}-build`;
     if (buildToolId != null && buildToolId !== expectedBuildToolId) {
       throw new Error(
         `Incompatible projectType "${projectType.id}" with buildTool "${buildToolId}"`,
-      );
-    }
-
-    const expectedLanguageId = projectType.dialect || 'java';
-    if (languageId != null && languageId !== expectedLanguageId) {
-      throw new Error(
-        `Incompatible projectType "${projectType.id}" with language "${languageId}"`,
       );
     }
   }

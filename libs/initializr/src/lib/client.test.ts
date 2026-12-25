@@ -252,10 +252,41 @@ describe('Initializr Client', () => {
       expect(result.language).toBe('kotlin');
     });
 
-    it('should throw when the build tool and language have no project type', () => {
-      expect(() =>
-        resolveSelections(metadata, { ...baseOptions, buildTool: 'maven-build', language: 'kotlin' })
-      ).toThrow('Initializr has no project type for build tool "maven-build" and language "kotlin"');
+    it('should fall back to the build default project type when build and language have no exact match', () => {
+      const result = resolveSelections(metadata, { ...baseOptions, buildTool: 'maven-build', language: 'kotlin' });
+
+      expect(result.projectType).toBe('maven-project');
+      expect(result.buildTool).toBe('maven-build');
+      expect(result.language).toBe('kotlin');
+      expect(getProjectZipUrl(result)).toContain('type=maven-project');
+      expect(getProjectZipUrl(result)).toContain('language=kotlin');
+    });
+
+    it.each([
+      ['maven-build', 'java', 'maven-project'],
+      ['maven-build', 'groovy', 'maven-project'],
+      ['maven-build', 'kotlin', 'maven-project'],
+      ['gradle-build', 'java', 'gradle-project'],
+      ['gradle-build', 'groovy', 'gradle-project'],
+      ['gradle-build', 'kotlin', 'gradle-project-kotlin'],
+    ])('should resolve buildTool "%s" with language "%s" as %s', (buildTool, language, projectType) => {
+      const result = resolveSelections(metadata, { ...baseOptions, buildTool, language });
+
+      expect(result.projectType).toBe(projectType);
+      expect(result.buildTool).toBe(buildTool);
+      expect(result.language).toBe(language);
+    });
+
+    it.each([
+      ['maven-project', 'groovy', 'maven-build'],
+      ['maven-project', 'kotlin', 'maven-build'],
+      ['gradle-project', 'java', 'gradle-build'],
+    ])('should allow projectType "%s" with language "%s" on the matching build tool', (projectType, language, buildTool) => {
+      const result = resolveSelections(metadata, { ...baseOptions, projectType, language });
+
+      expect(result.projectType).toBe(projectType);
+      expect(result.buildTool).toBe(buildTool);
+      expect(result.language).toBe(language);
     });
 
     it('should derive build tool and language from an explicit project type', () => {
@@ -274,10 +305,14 @@ describe('Initializr Client', () => {
       ).toThrow('Incompatible projectType "gradle-project" with buildTool "maven-build"');
     });
 
-    it('should reject an explicit project type that is incompatible with an explicit language', () => {
-      expect(() =>
-        resolveSelections(metadata, { ...baseOptions, projectType: 'gradle-project', language: 'java' })
-      ).toThrow('Incompatible projectType "gradle-project" with language "java"');
+    it('should allow an explicit language override of the project type default dialect', () => {
+      const result = resolveSelections(metadata, { ...baseOptions, projectType: 'gradle-project', language: 'java' });
+
+      expect(result.projectType).toBe('gradle-project');
+      expect(result.buildTool).toBe('gradle-build');
+      expect(result.language).toBe('java');
+      expect(getProjectZipUrl(result)).toContain('build=gradle-build');
+      expect(getProjectZipUrl(result)).toContain('language=java');
     });
 
     it('should reject an explicit project type without a build tag', () => {

@@ -48,7 +48,7 @@ The client SHALL map the standard Initializr grouped payload (`type`, `language`
 
 ### Requirement: Resolve selections with defaults
 
-The client SHALL resolve selections against metadata, applying defaults: `projectPath` `apps/demo`, build tool `maven-build`, language `java`, packaging `jar`, Java version `17`, properties format from metadata (falling back to `properties`), boot version from metadata, dependencies `[]`, groupId `com.example`, artifactId from the last path segment, and packageName derived from groupId and artifactId. When `projectType` is omitted, it SHALL be derived from the build tool and language. When `projectType` is explicit, its `build` and `dialect` tags SHALL determine the resolved build tool (`<build>-build`) and language, and explicit `buildTool`/`language` values that are inconsistent with it SHALL be rejected. An explicit project type without a build tag SHALL be rejected rather than falling back to a default build tool.
+The client SHALL resolve selections against metadata, applying defaults: `projectPath` `apps/demo`, build tool `maven-build`, language `java`, packaging `jar`, Java version `17`, properties format from metadata (falling back to `properties`), boot version from metadata, dependencies `[]`, groupId `com.example`, artifactId from the last path segment, and packageName derived from groupId and artifactId. When `projectType` is omitted, it SHALL be derived from the build tool and language. When `projectType` is explicit, its `build` tag SHALL determine the resolved build tool (`<build>-build`), and its `dialect` SHALL be the default language when `language` is omitted. An explicit `language` MAY override the type's default dialect as long as the build tool matches; an explicit `buildTool` that does not match the type's build SHALL be rejected. When `projectType` is omitted and no type matches the build tool and language exactly, the build tool's default project type SHALL be used with the resolved language. An explicit project type without a build tag SHALL be rejected rather than falling back to a default build tool.
 
 #### Scenario: Initializr defaults are used
 - **WHEN** only `projectPath` is provided
@@ -58,9 +58,9 @@ The client SHALL resolve selections against metadata, applying defaults: `projec
 - **WHEN** `buildTool` and `language` are provided but `projectType` is not
 - **THEN** the project type is the metadata type with that build and dialect
 
-#### Scenario: No project type for the combination
-- **WHEN** the build tool and language have no matching project type
-- **THEN** resolution throws `Initializr has no project type for build tool "<build>" and language "<language>"`
+#### Scenario: Fall back to the build default project type
+- **WHEN** the build tool and language have no exact project type
+- **THEN** the build tool's default project type is used with the resolved language (for example `maven-build` with `kotlin` resolves to `maven-project` with `kotlin`)
 
 #### Scenario: Explicit project type derives build tool and language
 - **WHEN** `projectType` is `gradle-project` and `buildTool`/`language` are omitted
@@ -70,9 +70,9 @@ The client SHALL resolve selections against metadata, applying defaults: `projec
 - **WHEN** `projectType` is `gradle-project` and `buildTool` is `maven-build`
 - **THEN** resolution throws an error naming the incompatible project type and build tool
 
-#### Scenario: Incompatible explicit project type and language
+#### Scenario: Explicit language overrides the project type default
 - **WHEN** `projectType` is `gradle-project` and `language` is `java`
-- **THEN** resolution throws an error naming the incompatible project type and language
+- **THEN** the result uses `gradle-build` and `java` (the explicit language overrides the type's `groovy` default, and the build tool still matches the project type)
 
 #### Scenario: Project type without a build tag
 - **WHEN** an explicit project type has no build tag
