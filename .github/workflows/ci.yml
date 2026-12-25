@@ -1,86 +1,21 @@
-# This is a basic workflow to help you get started with Actions
-
 name: CI
 
 # Controls when the workflow will run
 on:
   # Triggers the workflow on push or pull request events but only for the "main" branch
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
   release:
     types: [created]
 
-    # A workflow run is made up of one or more jobs that can run sequentially or in parallel
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
-  # This workflow contains a single job called "build"
   lint:
-    # The type of runner that the job will run on
-    runs-on: ubuntu-latest
-    # Steps represent a sequence of tasks that will be executed as part of the job
-    steps:
-    # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-    - uses: actions/checkout@v4
-
-    # Runs a single command using the runners shell
-    - name: Install NodeJS dependencies
-      run: npm i
-
-    # Runs a set of commands using the runners shell
-    - name: Lint Nx-Spring-Boot plugin
-      run: npm run lint
-  test:
-    # The type of runner that the job will run on
-    runs-on: ubuntu-latest
-    # Steps represent a sequence of tasks that will be executed as part of the job
-    steps:
-    # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-    - uses: actions/checkout@v4
-
-    # Runs a single command using the runners shell
-    - name: Install NodeJS dependencies
-      run: npm i
-
-    # Builds the dist artifacts that the tests read (dist/package.json, etc.)
-    - name: Build packages
-      run: npx nx run-many -t build --projects=@ladislaogarcia/nx-spring-boot,@ladislaogarcia/create-nx-spring-boot
-
-    - name: Pack tarballs (dry run)
-      run: npm pack --dry-run
-      working-directory: dist
-
-    - name: Pack creator tarball (dry run)
-      run: npm pack --dry-run
-      working-directory: dist/create-nx-spring-boot
-
-    - name: Validate package manifests and contract tests
-      run: npx nx run @ladislaogarcia/nx-spring-boot:contract --skip-nx-cache
-
-    # Runs a set of commands using the runners shell
-    - name: Test Nx-Spring-Boot plugin
-      run: npm run test
-
-  build:
-    # The type of runner that the job will run on
-    runs-on: ubuntu-latest
-    # Steps represent a sequence of tasks that will be executed as part of the job
-    steps:
-    # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-    - uses: actions/checkout@v4
-
-    # Runs a single command using the runners shell
-    - name: Install NodeJS dependencies
-      run: npm i
-
-    # Runs a set of commands using the runners shell
-    - name: Build Nx-Spring-Boot plugin
-      run: npm run build
-
-  install-smoke:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -91,7 +26,97 @@ jobs:
           cache: npm
 
       - name: Install NodeJS dependencies
-        run: npm i
+        run: npm ci
+
+      - name: Lint Nx-Spring-Boot plugin
+        run: npm run lint
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install NodeJS dependencies
+        run: npm ci
+
+      # Builds the dist artifacts that the tests read (dist/package.json, etc.)
+      - name: Build packages
+        run: npx nx run-many -t build --projects=@ladislaogarcia/nx-spring-boot,@ladislaogarcia/create-nx-spring-boot
+
+      - name: Pack tarballs (dry run)
+        run: npm pack --dry-run
+        working-directory: dist
+
+      - name: Pack creator tarball (dry run)
+        run: npm pack --dry-run
+        working-directory: dist/create-nx-spring-boot
+
+      - name: Validate package manifests and contract tests
+        run: npx nx run @ladislaogarcia/nx-spring-boot:contract --skip-nx-cache
+
+      - name: Test all projects
+        run: npx nx run-many -t test
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install NodeJS dependencies
+        run: npm ci
+
+      - name: Build Nx-Spring-Boot plugin
+        run: npm run build
+
+  commitlint:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install NodeJS dependencies
+        run: npm ci
+
+      - name: Validate commits in pull request range
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: npx commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+
+  install-smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        buildTool: [maven-build, gradle-build]
+        language: [java, groovy, kotlin]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install NodeJS dependencies
+        run: npm ci
 
       - name: Build packages
         run: npx nx run-many -t build --projects=@ladislaogarcia/nx-spring-boot,@ladislaogarcia/create-nx-spring-boot
@@ -113,5 +138,5 @@ jobs:
           PLUGIN_TGZ=$(ls "/tmp/smoke/ladislaogarcia-nx-spring-boot-*.tgz" | head -1)
           npm i --no-audit --no-fund "$PLUGIN_TGZ"
           npx nx reset
-          npx nx generate @ladislaogarcia/nx-spring-boot:preset --appPath apps/demo
+          npx nx generate @ladislaogarcia/nx-spring-boot:preset --appPath apps/demo --buildTool ${{ matrix.buildTool }} --language ${{ matrix.language }}
           npx nx build demo

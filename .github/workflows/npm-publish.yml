@@ -7,6 +7,9 @@ on:
   release:
     types: [created]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,28 +18,50 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
       - run: npm ci
       - name: Build packages
         run: npx nx run-many -t build --projects=@ladislaogarcia/nx-spring-boot,@ladislaogarcia/create-nx-spring-boot
-      - run: npm test
+      - name: Lint, typecheck and contract checks
+        run: |
+          npm run lint
+          npx nx run-many -t typecheck --projects=@ladislaogarcia/nx-spring-boot,@ladislaogarcia/create-nx-spring-boot
+          npx nx run @ladislaogarcia/nx-spring-boot:contract --skip-nx-cache
+      - name: Test all projects
+        run: npx nx run-many -t test
 
   publish-npm:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
     env:
+      # Fallback for classic npmjs.com tokens. With trusted publishing (OIDC)
+      # configured on npmjs.com this secret is not required; provenance below
+      # needs id-token: write and a public repository.
       NODE_AUTH_TOKEN: ${{ secrets.npm_token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
           registry-url: https://registry.npmjs.org/
       - run: npm ci
       - name: Build packages
         run: npx nx run-many -t build --projects=@ladislaogarcia/nx-spring-boot,@ladislaogarcia/create-nx-spring-boot
+      - name: Re-run verification before publishing
+        run: |
+          npm run lint
+          npx nx run-many -t typecheck --projects=@ladislaogarcia/nx-spring-boot,@ladislaogarcia/create-nx-spring-boot
+          npx nx run @ladislaogarcia/nx-spring-boot:contract --skip-nx-cache
+          npx nx run-many -t test
+      - name: Verify tarballs and package versions
+        run: node scripts/verify-publish.mjs
       - name: Publish @ladislaogarcia/nx-spring-boot
         working-directory: dist
-        run: npm publish --access public
+        run: npm publish --access public --provenance
       - name: Publish @ladislaogarcia/create-nx-spring-boot
         working-directory: dist/create-nx-spring-boot
-        run: npm publish --access public
+        run: npm publish --access public --provenance
