@@ -27,7 +27,7 @@
     "create-nx-workspace": "24.1.1"
   },
   "bin": {
-    "@ladislaogarcia/create-nx-spring-boot": "./index.js"
+    "create-nx-spring-boot": "index.js"
   },
   "files": [
     "index.js",

@@ -38,6 +38,11 @@ describe('npm publish readiness', () => {
     }
   });
 
+  it('plugin dist exposes the types entry declared in package.json', () => {
+    const pkg = JSON.parse(readFileSync(join(PLUGIN_DIST, 'package.json'), 'utf8'));
+    expect(existsSync(join(PLUGIN_DIST, pkg.types))).toBe(true);
+  });
+
   it('creator files array entries exist in dist', () => {
     const pkg = JSON.parse(readFileSync(join(CREATOR_DIST, 'package.json'), 'utf8'));
     for (const file of pkg.files) {

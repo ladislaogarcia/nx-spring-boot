@@ -1,4 +1,4 @@
-# This workflow will run tests using node and then publish a package to GitHub Packages when a release is created
+# Builds both npm packages and publishes them to npmjs.org when a release is created
 # For more information see: https://docs.github.com/en/actions/publishing-packages/publishing-nodejs-packages
 
 name: Node.js Package
@@ -16,11 +16,15 @@ jobs:
         with:
           node-version: 20
       - run: npm ci
+      - name: Build packages
+        run: npx nx run-many -t build --projects=@ladislaogarcia/nx-spring-boot,@ladislaogarcia/create-nx-spring-boot
       - run: npm test
 
   publish-npm:
     needs: build
     runs-on: ubuntu-latest
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.npm_token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,6 +32,11 @@ jobs:
           node-version: 20
           registry-url: https://registry.npmjs.org/
       - run: npm ci
-      - run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.npm_token}}
+      - name: Build packages
+        run: npx nx run-many -t build --projects=@ladislaogarcia/nx-spring-boot,@ladislaogarcia/create-nx-spring-boot
+      - name: Publish @ladislaogarcia/nx-spring-boot
+        working-directory: dist
+        run: npm publish --access public
+      - name: Publish @ladislaogarcia/create-nx-spring-boot
+        working-directory: dist/create-nx-spring-boot
+        run: npm publish --access public

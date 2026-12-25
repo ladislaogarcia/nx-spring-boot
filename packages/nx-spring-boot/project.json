@@ -19,7 +19,7 @@
   "targets": {
     "build": {
       "executor": "@nx/esbuild:esbuild",
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "declaration"],
       "outputs": [
         "{workspaceRoot}/dist/index.js",
         "{workspaceRoot}/dist/index.d.ts",
@@ -85,6 +85,7 @@
     },
     "declaration": {
       "executor": "nx:run-commands",
+      "dependsOn": ["^build"],
       "outputs": ["{workspaceRoot}/dist/index.d.ts"],
       "options": {
         "cwd": "packages/nx-spring-boot",

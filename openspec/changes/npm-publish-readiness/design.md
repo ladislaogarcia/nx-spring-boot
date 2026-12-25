@@ -40,7 +40,7 @@ Ambos paquetes tienen `publishConfig.access: public` y `release.manifestRootsToU
    - `nx add` se prueba contra el registry local.
 
 4. **Comando creador.**
-   - El paquete `@ladislaogarcia/create-nx-spring-boot` expone bin `@ladislaogarcia/create-nx-spring-boot`.
+   - El paquete `@ladislaogarcia/create-nx-spring-boot` expone el binario `create-nx-spring-boot` (nombre de comando npm; el paquete sigue siendo `@ladislaogarcia/create-nx-spring-boot`).
    - El comando canónico es `npx @ladislaogarcia/create-nx-spring-boot <workspace-name>` (equivalente a `npx create-nx-workspace` con preset).
    - Se documentará en el README y se probará end-to-end en un directorio temporal.
 
